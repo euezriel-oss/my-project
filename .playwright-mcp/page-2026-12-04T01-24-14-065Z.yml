@@ -1,0 +1,97 @@
+- generic [ref=f1e3]:
+  - banner [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - link "E.L.A. Wedding & Event Decors eventguru home" [ref=f1e6] [cursor=pointer]:
+        - /url: /
+        - generic [aria-hidden] [ref=f1e7]:
+          - generic [aria-hidden] [ref=f1e8]:
+            - generic [ref=f1e9]: E.L.A. WEDDING
+            - generic [ref=f1e10]: "& EVENT DECORS"
+          - img [ref=f1e11]:
+            - generic [aria-hidden] [ref=f1e12]: e
+            - generic [aria-hidden] [ref=f1e13]: v
+            - generic [aria-hidden] [ref=f1e14]: e
+            - generic [aria-hidden] [ref=f1e15]: "n"
+            - generic [aria-hidden] [ref=f1e16]: t
+            - generic [aria-hidden] [ref=f1e17]: g
+            - generic [aria-hidden] [ref=f1e18]: u
+            - generic [aria-hidden] [ref=f1e19]: r
+            - generic [aria-hidden] [ref=f1e20]: u
+      - navigation "Main navigation" [ref=f1e21]:
+        - link "Home" [ref=f1e22] [cursor=pointer]:
+          - /url: /
+        - link "Packages" [ref=f1e23] [cursor=pointer]:
+          - /url: /packages
+        - link "About Mr. E" [ref=f1e24] [cursor=pointer]:
+          - /url: /about
+        - link "Gallery" [ref=f1e25] [cursor=pointer]:
+          - /url: /gallery
+        - link "Contact" [ref=f1e26] [cursor=pointer]:
+          - /url: /contact
+      - generic [ref=f1e28]:
+        - link "Log in" [ref=f1e29] [cursor=pointer]:
+          - /url: /login
+        - link "Book now" [ref=f1e30] [cursor=pointer]:
+          - /url: /register
+  - main [ref=f1e31]:
+    - generic [ref=f1e32]:
+      - generic [ref=f1e33]:
+        - paragraph [ref=f1e34]: Your planning space
+        - heading "Welcome back" [level=1] [ref=f1e35]
+        - paragraph [ref=f1e36]: Log in to your eventguru account.
+      - generic [ref=f1e37]:
+        - generic [ref=f1e38]:
+          - generic [ref=f1e39]: Email address
+          - textbox "Email address" [ref=f1e40]:
+            - /placeholder: client@example.com
+        - generic [ref=f1e41]:
+          - generic [ref=f1e42]: Password
+          - generic [ref=f1e43]:
+            - textbox "Password" [ref=f1e44]
+            - button "Show password" [ref=f1e45] [cursor=pointer]
+        - button "Log in" [ref=f1e49] [cursor=pointer]
+      - generic [ref=f1e51]:
+        - text: Don't have an account?
+        - link "Create one here" [ref=f1e52] [cursor=pointer]:
+          - /url: /register
+      - paragraph [ref=f1e53]: Use the account provided for your demo or event. Temporary passwords must be changed at first login.
+  - contentinfo [ref=f1e54]:
+    - generic [ref=f1e55]:
+      - generic [ref=f1e56]:
+        - generic [ref=f1e57]:
+          - generic [ref=f1e58]:
+            - generic [aria-hidden] [ref=f1e59]:
+              - generic [ref=f1e60]: E.L.A. WEDDING
+              - generic [ref=f1e61]: "& EVENT DECORS"
+            - img "eventguru" [ref=f1e62]:
+              - generic [aria-hidden] [ref=f1e63]: e
+              - generic [aria-hidden] [ref=f1e64]: v
+              - generic [aria-hidden] [ref=f1e65]: e
+              - generic [aria-hidden] [ref=f1e66]: "n"
+              - generic [aria-hidden] [ref=f1e67]: t
+              - generic [aria-hidden] [ref=f1e68]: g
+              - generic [aria-hidden] [ref=f1e69]: u
+              - generic [aria-hidden] [ref=f1e70]: r
+              - generic [aria-hidden] [ref=f1e71]: u
+          - paragraph [ref=f1e72]: Personally coordinated weddings and milestone events, beautifully styled by Mr. E in Bacolod City.
+        - navigation "Footer navigation" [ref=f1e73]:
+          - heading "Explore" [level=2] [ref=f1e74]
+          - list [ref=f1e75]:
+            - listitem [ref=f1e76]:
+              - link "Packages" [ref=f1e77] [cursor=pointer]:
+                - /url: /packages
+            - listitem [ref=f1e78]:
+              - link "Gallery" [ref=f1e79] [cursor=pointer]:
+                - /url: /gallery
+            - listitem [ref=f1e80]:
+              - link "About Mr. E" [ref=f1e81] [cursor=pointer]:
+                - /url: /about
+            - listitem [ref=f1e82]:
+              - link "Contact" [ref=f1e83] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=f1e84]:
+          - generic [ref=f1e85]: Bacolod City, Philippines
+          - generic [aria-hidden] [ref=f1e89]: ·
+          - link "0977 186 2707" [ref=f1e90] [cursor=pointer]:
+            - /url: tel:09771862707
+      - paragraph [ref=f1e93]: © 2026 eventguru — E.L.A. Wedding & Event Decors. All rights reserved.

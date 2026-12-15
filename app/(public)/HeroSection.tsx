@@ -1,16 +1,43 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Pause, Play } from 'lucide-react'
 import { Wordmark } from '@/components/Wordmark'
 import { EditorialImage } from '@/components/EditorialImage'
+import {
+  initialMotionPaused,
+  readStoredMotionPaused,
+  reducedMotionMediaQuery,
+  writeStoredMotionPaused,
+} from '@/lib/motion-preference'
 
 export function HeroSection() {
-  const [glowsPaused, setGlowsPaused] = useState(false)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    setPaused(initialMotionPaused())
+
+    const media = reducedMotionMediaQuery()
+    if (!media) return
+    const handleChange = () => {
+      // An explicit Pause/Play choice wins; otherwise follow the OS setting live.
+      setPaused(readStoredMotionPaused() ?? media.matches)
+    }
+    media.addEventListener('change', handleChange)
+    return () => media.removeEventListener('change', handleChange)
+  }, [])
+
+  function toggleMotion() {
+    setPaused((current) => {
+      const next = !current
+      writeStoredMotionPaused(next)
+      return next
+    })
+  }
 
   return (
-    <section className={`eg-hero${glowsPaused ? ' eg-hero--paused' : ''}`} aria-labelledby="landing-title">
+    <section className={`eg-hero${paused ? ' eg-hero--paused' : ''}`} aria-labelledby="landing-title">
       {/* Full-bleed photographic background */}
       <div className="eg-hero-photo" aria-hidden="true">
         <EditorialImage
@@ -25,21 +52,20 @@ export function HeroSection() {
         <div className="eg-hero-photo-overlay" />
       </div>
 
-      {/* Subtle ambient glows (brand colors only over dark photo) */}
+      {/* One quiet accent over the dark photo; the full tricolor stays in the wordmark. */}
       <div className="eg-hero-glows" aria-hidden="true">
-        <span className="eg-glow eg-glow--cyan" />
-        <span className="eg-glow eg-glow--red" />
-        <span className="eg-glow eg-glow--green" />
+        <span className="eg-glow eg-glow--accent" />
       </div>
 
       <button
         type="button"
         className="eg-motion-toggle"
-        onClick={() => setGlowsPaused((paused) => !paused)}
-        aria-label={glowsPaused ? 'Resume background animation' : 'Pause background animation'}
-        title={glowsPaused ? 'Resume background animation' : 'Pause background animation'}
+        onClick={toggleMotion}
+        aria-pressed={paused}
+        aria-label={paused ? 'Resume background animation' : 'Pause background animation'}
+        title={paused ? 'Resume background animation' : 'Pause background animation'}
       >
-        {glowsPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+        {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
       </button>
 
       <div className="eg-hero-content">

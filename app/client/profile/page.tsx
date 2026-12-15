@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { User, Mail, Phone, Calendar, Shield, Loader, Save, Eye, EyeOff } from 'lucide-react'
+import { PhoneInput } from '@/components/PhoneInput'
+import { normalizePhone } from '@/lib/phone'
 
 interface UserData {
   id: string
@@ -24,6 +26,7 @@ export default function ClientProfilePage() {
   const [showPassword, setShowPassword] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState('')
+  const [phoneError, setPhoneError] = useState('')
 
   // Editable fields
   const [firstName, setFirstName] = useState('')
@@ -53,6 +56,11 @@ export default function ClientProfilePage() {
     e.preventDefault()
     setError('')
     setSuccess(false)
+    if (!normalizePhone(phone)) {
+      setPhoneError('Enter a valid international phone number')
+      document.getElementById('profile-phone')?.focus()
+      return
+    }
     setSaving(true)
 
     try {
@@ -300,16 +308,17 @@ export default function ClientProfilePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="phone" className="block text-xs font-semibold text-charcoal mb-1.5">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    id="phone"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-4 py-3 rounded-lg border border-teal/20 text-sm focus:outline-none focus:ring-2 focus:ring-teal transition-all"
-                    placeholder="09XX XXX XXXX"
+                  <PhoneInput
+                    id="profile-phone"
+                    label="Phone Number"
+                    defaultValue={user.phone}
+                    onChange={(value) => {
+                      setPhone(value)
+                      setPhoneError('')
+                    }}
+                    required
+                    error={phoneError}
+                    errorId="profile-phone-error"
                   />
                 </div>
 

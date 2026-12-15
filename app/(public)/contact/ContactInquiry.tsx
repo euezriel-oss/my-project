@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader, Send, Sparkles } from 'lucide-react'
 import type { AppUser } from '@/components/Navbar'
+import { PhoneInput } from '@/components/PhoneInput'
+import { normalizePhone } from '@/lib/phone'
 
 export function ContactInquiry({ user }: { user: AppUser | null }) {
   const router = useRouter()
@@ -19,6 +21,7 @@ export function ContactInquiry({ user }: { user: AppUser | null }) {
   })
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [phoneError, setPhoneError] = useState('')
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }))
@@ -36,13 +39,19 @@ export function ContactInquiry({ user }: { user: AppUser | null }) {
       setError('Please use a client account to send a pre-booking inquiry.')
       return
     }
+    const phone = normalizePhone(formData.phone)
+    if (!phone) {
+      setPhoneError('Enter a valid international phone number')
+      document.getElementById('contact-phone')?.focus()
+      return
+    }
     setSubmitting(true)
 
     try {
       const threadResponse = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({}),
+        body: JSON.stringify({ phone }),
       })
       const threadData = await threadResponse.json()
       if (!threadResponse.ok) throw new Error(threadData.error || 'Could not open your inquiry chat')
@@ -50,7 +59,7 @@ export function ContactInquiry({ user }: { user: AppUser | null }) {
       const details = [
         `Name: ${formData.firstName.trim()} ${formData.lastName.trim()}`,
         `Email: ${formData.email.trim()}`,
-        `Phone: ${formData.phone.trim()}`,
+        `Phone: ${phone}`,
         `Event type: ${formData.eventType || 'Not specified'}`,
         `Preferred date: ${formData.eventDate || 'Not specified'}`,
         `Estimated guests: ${formData.guestCount || 'Not specified'}`,
@@ -140,18 +149,17 @@ export function ContactInquiry({ user }: { user: AppUser | null }) {
             />
           </div>
           <div>
-            <label htmlFor="phone" className={labelClass}>Phone Number *</label>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
+            <PhoneInput
+              id="contact-phone"
+              label="Phone Number"
+              onChange={(value) => {
+                setFormData((prev) => ({ ...prev, phone: value }))
+                setPhoneError('')
+                if (error) setError('')
+              }}
               required
-              autoComplete="tel"
-              inputMode="tel"
-              className={inputClass}
-              placeholder="0977 186 2707"
+              error={phoneError}
+              errorId="contact-phone-error"
             />
           </div>
         </div>

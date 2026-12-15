@@ -5,7 +5,9 @@ import crypto from 'crypto'
 export const PRIVATE_UPLOAD_DIR = process.env.PRIVATE_UPLOAD_DIR
   ? path.resolve(process.env.PRIVATE_UPLOAD_DIR)
   : path.join(process.cwd(), 'private-uploads')
-export type PrivateUploadKind = 'payment' | 'chat' | 'reference'
+export type PrivateUploadKind = 'payment' | 'chat' | 'reference' | 'gallery'
+/** Package photos are public catalog images, served by their own route. */
+export type UploadKind = PrivateUploadKind | 'package'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const MAX_BYTES = 5 * 1024 * 1024
@@ -18,14 +20,14 @@ export interface SavedUpload {
 }
 
 export function isPrivateUploadKind(value: string): value is PrivateUploadKind {
-  return value === 'payment' || value === 'chat' || value === 'reference'
+  return value === 'payment' || value === 'chat' || value === 'reference' || value === 'gallery'
 }
 
-export function privateUploadUrl(kind: PrivateUploadKind, filename: string) {
+export function privateUploadUrl(kind: UploadKind, filename: string) {
   return `/api/files/${kind}/${filename}`
 }
 
-export function privateUploadPath(kind: PrivateUploadKind, filename: string) {
+export function privateUploadPath(kind: UploadKind, filename: string) {
   if (!SAFE_FILENAME.test(filename) || filename.includes('..')) throw new Error('Invalid private filename')
   const directory = path.resolve(PRIVATE_UPLOAD_DIR, kind)
   const resolved = path.resolve(directory, filename)
@@ -33,8 +35,11 @@ export function privateUploadPath(kind: PrivateUploadKind, filename: string) {
   return resolved
 }
 
-export async function saveUpload(file: File, prefix: PrivateUploadKind = 'reference'): Promise<SavedUpload> {
+export async function saveUpload(file: File, prefix: UploadKind = 'reference'): Promise<SavedUpload> {
   if (!file || typeof file === 'string') throw new Error('A file is required')
+  if (prefix === 'package' && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    throw new Error('Package photos must be JPG, PNG, or WEBP images')
+  }
   if (!ALLOWED_TYPES.includes(file.type)) {
     throw new Error('Only JPG, PNG, WEBP, or GIF images are allowed')
   }
@@ -56,7 +61,7 @@ export async function saveUpload(file: File, prefix: PrivateUploadKind = 'refere
   }
 }
 
-export async function saveUploads(files: File[], prefix: PrivateUploadKind = 'reference'): Promise<SavedUpload[]> {
+export async function saveUploads(files: File[], prefix: UploadKind = 'reference'): Promise<SavedUpload[]> {
   const results: SavedUpload[] = []
   for (const file of files) {
     if (file && file.size > 0) results.push(await saveUpload(file, prefix))
@@ -68,7 +73,7 @@ export async function saveUploads(files: File[], prefix: PrivateUploadKind = 're
 export async function removeUploads(files: SavedUpload[]): Promise<void> {
   await Promise.all(files.map(async (file) => {
     const match = /^\/api\/files\/([^/]+)\/([^/]+)$/.exec(file.url)
-    if (!match || !isPrivateUploadKind(match[1])) return
+    if (!match || (match[1] !== 'package' && !isPrivateUploadKind(match[1]))) return
     try {
       await unlink(privateUploadPath(match[1], match[2]))
     } catch (error) {

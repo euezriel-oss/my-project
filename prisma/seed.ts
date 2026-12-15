@@ -1,5 +1,6 @@
 import { PrismaClient, EventType, BookingStatus, PaymentMethod, PaymentKind, PaymentStatus, BookingType, ChatThreadType, ChatMessageType, SubAdminMessageType, NotificationType } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { VENUE_SEED } from '../lib/venue-seed'
 
 const prisma = new PrismaClient()
 
@@ -529,6 +530,16 @@ async function main() {
     update: {},
   })
   console.log('✅ Cancellation agreements upserted')
+
+  // ---- Venue list (owner must verify; idempotent, leaves custom entries alone) ----
+  for (const venue of VENUE_SEED) {
+    await prisma.venue.upsert({
+      where: { name_type: { name: venue.name, type: venue.type } },
+      update: { isActive: true },
+      create: { name: venue.name, type: venue.type, isActive: true },
+    })
+  }
+  console.log(`✅ ${VENUE_SEED.length} seed venues upserted (owner must verify)`)
 
   console.log('✨ Deterministic demo seed completed successfully!')
 }

@@ -250,8 +250,10 @@ describe('input and public-data regressions', () => {
     const response = await submitBooking(request('/api/bookings', 'POST', {
       type: 'CUSTOM',
       eventType: 'Birthday',
+      occasionCategory: 'Birthday',
       eventDate: futureDate(),
       venue: 'Test Venue',
+      venueType: 'Other',
       expectedGuestCount: 50,
       agreementAccepted: true,
       selectedAddOns: [],
@@ -264,7 +266,7 @@ describe('input and public-data regressions', () => {
     const client = await createUser('CLIENT')
     const eventDate = futureDate(75)
     const payload = {
-      type: 'CUSTOM', eventType: 'Birthday', eventDate, venue: 'Test Venue',
+      type: 'CUSTOM', eventType: 'Birthday', occasionCategory: 'Birthday', eventDate, venue: 'Test Venue', venueType: 'Other',
       expectedGuestCount: 50, agreementAccepted: true, selectedAddOns: [],
     }
     actAs(client)
@@ -295,7 +297,8 @@ describe('authentication regressions', () => {
       email: 'first@test.invalid', phone: '+63 977 186 2707', password: 'password123', firstName: ' First ', lastName: ' Client ',
     }))
     expect(first.status).toBe(200)
-    expect((await prisma.user.findUniqueOrThrow({ where: { email: 'first@test.invalid' } })).phone).toBe('09771862707')
+    // P2: storage is now international E.164; equivalent PH inputs share one value.
+    expect((await prisma.user.findUniqueOrThrow({ where: { email: 'first@test.invalid' } })).phone).toBe('+639771862707')
 
     const duplicate = await register(request('/api/auth/register', 'POST', {
       email: 'second@test.invalid', phone: '0977-186-2707', password: 'password123', firstName: 'Second', lastName: 'Client',

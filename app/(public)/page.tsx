@@ -29,7 +29,7 @@ export default async function Home() {
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <HeroSection />
 
-        <div className="eg-tricolor-rule" aria-hidden="true" />
+        <div className="border-t border-border" aria-hidden="true" />
 
         <section className="eg-services" aria-labelledby="services-title">
           <div className="eg-container">
@@ -77,7 +77,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <div className="eg-tricolor-rule" aria-hidden="true" />
+        <div className="border-t border-border" aria-hidden="true" />
 
         <section className="eg-gallery-preview" aria-labelledby="gallery-preview-title">
           <div className="eg-container">
@@ -121,11 +121,11 @@ export default async function Home() {
         </section>
 
         <div className="eg-ratings-slot">
-          <div className="eg-tricolor-rule" aria-hidden="true" />
+          <div className="border-t border-border" aria-hidden="true" />
           <PublicRatings />
         </div>
 
-        <div className="eg-tricolor-rule" aria-hidden="true" />
+        <div className="border-t border-border" aria-hidden="true" />
 
         <section className="eg-final-section" aria-labelledby="final-cta-title">
           <div className="eg-container">

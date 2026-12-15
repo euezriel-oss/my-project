@@ -1,0 +1,35 @@
+- generic [ref=e3]:
+  - button "Choose test date" [ref=e4]
+  - generic [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - text: Chosen date *
+        - generic "Chosen date *" [ref=e8]: Pick from the calendar
+      - generic [ref=e12]:
+        - text: Expected guests *
+        - spinbutton "Expected guests *" [ref=e13]: "100"
+    - generic [ref=e14]:
+      - text: Venue / location *
+      - textbox "Venue / location *" [ref=e15]:
+        - /placeholder: e.g. San Sebastian Cathedral, Bacolod
+    - generic [ref=e16]:
+      - text: Occasion *
+      - textbox "Occasion *" [ref=e17]:
+        - /placeholder: e.g. Golden wedding anniversary
+    - generic [ref=e18]:
+      - text: Budget conversation (shared with Mr. E only)
+      - combobox "Budget conversation (shared with Mr. E only)" [ref=e19]:
+        - option "Prefer to discuss personally" [selected]
+        - option "I have a budget to share privately"
+        - option "I need guidance setting a budget"
+        - option "Keep the plan flexible for now"
+    - generic [ref=e20]:
+      - text: Decor wishes & must-haves
+      - textbox "Decor wishes & must-haves" [ref=e21]:
+        - /placeholder: Tell Mr. E the mood, colors, and details you dream of…
+    - generic [ref=e22]:
+      - text: Reference photos (up to 6)
+      - button "Reference photos (up to 6)" [ref=e23]
+    - button "Accept test agreement" [ref=e24]
+    - button "Send booking request to Mr. E" [ref=e25]
+    - paragraph [ref=e26]: Your date is held only after Mr. E approves. Pending requests do not block the date for others.

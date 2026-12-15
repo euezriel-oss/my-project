@@ -1,116 +1,64 @@
 'use client'
 
 import Link from 'next/link'
-import { MapPin, Phone, Mail, Facebook } from 'lucide-react'
+import { MapPin, Phone } from 'lucide-react'
 import { Wordmark } from './Wordmark'
+import { useStaffPortal } from './PortalProvider'
+
+const footerLinks = [
+  { name: 'Packages', href: '/packages' },
+  { name: 'Gallery', href: '/gallery' },
+  { name: 'About Mr. E', href: '/about' },
+  { name: 'Contact', href: '/contact' },
+]
 
 export function Footer() {
-  const packageLinks = [
-    { name: 'Blooms', type: 'Civil Wedding', href: '/packages#blooms' },
-    { name: 'Sparkle', type: 'Church Wedding', href: '/packages#sparkle' },
-    { name: 'Radiance', type: 'Church Wedding', href: '/packages#radiance' },
-    { name: 'Brilliance', type: 'Church Wedding', href: '/packages#brilliance' },
-  ]
-
+  // Only inside the staff portal frame is the footer hidden.
+  // On public pages staff keep the normal footer.
+  const staffPortal = useStaffPortal()
+  if (staffPortal) {
+    return null
+  }
   return (
-    <footer className="bg-white mt-auto">
-      <div className="eg-tricolor-rule" aria-hidden="true" />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
-          {/* Brand & Story */}
-          <div className="space-y-4">
-            <div className="py-2">
-              <Wordmark />
-            </div>
-            <p className="text-sm text-ink-secondary leading-relaxed">
-              Founded and personally styled by Edson Lumajen Azuelo (Mr. E). We coordinate weddings, catering, and milestone celebrations to make every moment seamless and worthy.
+    <footer className="mt-auto border-t border-border bg-white">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.5fr)] md:items-start">
+          <div className="space-y-3">
+            <Wordmark size="sm" />
+            <p className="max-w-md text-sm leading-relaxed text-ink-secondary">
+              Personally coordinated weddings and milestone events, beautifully styled by Mr. E in Bacolod City.
             </p>
-            <div className="pt-1">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-teal/10 text-teal">
-                Bacolod City, Philippines
-              </span>
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div>
-            <h3 className="font-serif text-lg font-semibold text-ink mb-4">
-              Packages & Styling
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {packageLinks.map((pkg) => (
-                <li key={pkg.name}>
-                  <Link href={pkg.href} className="text-ink-secondary hover:text-teal transition-colors">
-                    {pkg.name} ({pkg.type})
+          <nav aria-label="Footer navigation">
+            <h2 className="mb-3 font-sans text-sm font-semibold text-ink">Explore</h2>
+            <ul className="grid grid-cols-2 gap-2 text-sm md:grid-cols-1">
+              {footerLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-ink-secondary transition-colors hover:text-teal">
+                    {link.name}
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/gallery" className="text-ink-secondary hover:text-teal transition-colors">
-                  Styling Gallery
-                </Link>
-              </li>
             </ul>
-          </div>
+          </nav>
 
-          {/* Contact Details */}
-          <div>
-            <h3 className="font-serif text-lg font-semibold text-ink mb-4">
-              Visit or Inquire
-            </h3>
-            <ul className="space-y-3 text-sm text-ink-secondary">
-              <li className="flex items-start space-x-3">
-                <MapPin className="w-5 h-5 text-teal shrink-0 mt-0.5" />
-                <span>715 B.S. Aquino Dr., Brgy. Villamonte, Bacolod City, Negros Occidental</span>
-              </li>
-              <li className="flex items-center space-x-3">
-                <Phone className="w-4 h-4 text-teal shrink-0" />
-                <a href="tel:09771862707" className="hover:text-teal transition-colors">
-                  0977 186 2707
-                </a>
-              </li>
-              <li className="flex items-center space-x-3">
-                <Mail className="w-4 h-4 text-teal shrink-0" />
-                <a href="mailto:e.eventguru@gmail.com" className="hover:text-teal transition-colors">
-                  e.eventguru@gmail.com
-                </a>
-              </li>
-              <li className="flex items-center space-x-3">
-                <Facebook className="w-4 h-4 text-teal shrink-0" />
-                <span className="text-xs">Mr. E - The EventGuru Coordinator & Stylist</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Mr. E Personal Promise */}
-          <div>
-            <h3 className="font-serif text-lg font-semibold text-ink mb-4">
-              The Personal Touch
-            </h3>
-            <div className="p-4 rounded-xl bg-paper border border-teal/10 space-y-2">
-              <p className="text-xs text-ink italic leading-relaxed">
-                &quot;My passion is designing and decorating. I work closely with each celebrant so you can rest easy, knowing everything is handled with care.&quot;
-              </p>
-              <p className="text-xs font-semibold text-teal text-right">
-                — Edson Lumajen Azuelo (Mr. E)
-              </p>
-            </div>
-            <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-xs text-ink-secondary">
-              <span>Office visits by appointment</span>
-              <span className="text-sage font-medium">Bacolod City</span>
-            </div>
-          </div>
+          <address className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm not-italic text-ink-secondary md:justify-end">
+            <span className="inline-flex items-center gap-2">
+              <MapPin className="h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
+              Bacolod City, Philippines
+            </span>
+            <span aria-hidden="true">·</span>
+            <a href="tel:09771862707" className="inline-flex min-h-11 items-center gap-2 transition-colors hover:text-teal">
+              <Phone className="h-4 w-4 shrink-0 text-teal" aria-hidden="true" />
+              0977 186 2707
+            </a>
+          </address>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-12 pt-8 border-t border-teal/10 flex flex-col sm:flex-row items-center justify-between text-xs text-ink-secondary space-y-4 sm:space-y-0">
-          <p>
-            © {new Date().getFullYear()} eventguru - E.L.A. Wedding & Event Decors. All rights reserved.
-          </p>
-          <p className="flex items-center space-x-1">
-            <span>Designed for weddings & milestone moments</span>
-          </p>
-        </div>
+        <p className="mt-8 border-t border-border pt-5 text-xs text-ink-secondary">
+          © {new Date().getFullYear()} eventguru — E.L.A. Wedding &amp; Event Decors. All rights reserved.
+        </p>
       </div>
     </footer>
   )

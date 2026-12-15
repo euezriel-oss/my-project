@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { requireMasterAdmin } from '@/lib/session'
 import { jsonError, serverError } from '@/lib/api'
+import { normalizePhone, phoneStorageCandidates } from '@/lib/phone'
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -15,7 +16,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (body.firstName !== undefined) data.firstName = String(body.firstName).trim()
     if (body.lastName !== undefined) data.lastName = String(body.lastName).trim()
     if (body.email !== undefined) data.email = String(body.email).trim().toLowerCase()
-    if (body.phone !== undefined) data.phone = String(body.phone).trim()
+    if (body.phone !== undefined && String(body.phone).trim()) {
+      const phone = normalizePhone(String(body.phone))
+      if (!phone) return jsonError('Enter a valid international phone number', 400)
+      const duplicate = await prisma.user.findFirst({
+        where: { phone: { in: phoneStorageCandidates(phone) }, id: { not: id } },
+      })
+      if (duplicate) return jsonError('Phone number is already registered', 409)
+      data.phone = phone
+    }
     if (body.isActive !== undefined) data.isActive = Boolean(body.isActive)
     if (body.temporaryPassword) {
       if (String(body.temporaryPassword).length < 8) return jsonError('Temporary password must be at least 8 characters', 400)

@@ -7,6 +7,7 @@ export interface PublicPackage {
   inclusions: string
   isPlaceholder: boolean
   photoUrl: string | null
+  photoAlt: string | null
 }
 
 export const packageCoverPhotos: Record<string, string> = {

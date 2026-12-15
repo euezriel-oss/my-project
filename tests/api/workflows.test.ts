@@ -35,6 +35,7 @@ describe('package booking workflow', () => {
       eventType: 'Anniversary',
       eventDate: futureDate(45),
       venue: 'Test Hall',
+      venueType: 'Other',
       expectedGuestCount: 80,
       preferredTheme: 'Garden',
       agreementAccepted: true,
@@ -124,8 +125,10 @@ describe('custom plan workflow', () => {
     const response = await submitBooking(request('/api/bookings', 'POST', {
       type: 'CUSTOM',
       eventType: 'Corporate gala',
+      occasionCategory: 'Corporate',
       eventDate: futureDate(30),
       venue: 'Test Venue',
+      venueType: 'Other',
       expectedGuestCount: 120,
       budgetRange: 'PHP 50k-80k',
       decorWishes: 'Teal and sage styling',
@@ -149,8 +152,10 @@ describe('custom plan workflow', () => {
     const form = new FormData()
     form.set('type', 'CUSTOM')
     form.set('eventType', 'Debut')
+    form.set('occasionCategory', 'Debut')
     form.set('eventDate', futureDate(35))
     form.set('venue', 'Test Venue')
+    form.set('venueType', 'Other')
     form.set('expectedGuestCount', '100')
     form.set('budgetRange', 'To be discussed')
     form.set('decorWishes', 'Soft floral details')
@@ -173,8 +178,10 @@ describe('custom plan workflow', () => {
     const noAgreement = await submitBooking(request('/api/bookings', 'POST', {
       type: 'CUSTOM',
       eventType: 'Debut',
+      occasionCategory: 'Debut',
       eventDate: futureDate(),
       venue: 'Test Venue',
+      venueType: 'Other',
       expectedGuestCount: 40,
       selectedAddOns: [],
     }))
@@ -211,8 +218,10 @@ describe('date conflicts and cancellation', () => {
     const lateResponse = await submitBooking(request('/api/bookings', 'POST', {
       type: 'CUSTOM',
       eventType: 'Wedding',
+      occasionCategory: 'Wedding',
       eventDate: sharedDate,
       venue: 'Test Venue',
+      venueType: 'Other',
       expectedGuestCount: 60,
       agreementAccepted: true,
       selectedAddOns: [],

@@ -35,7 +35,7 @@ export function PackageGrid({ packages, showPrices, showFlyers }: { packages: Pu
               {imageUrl ? (
                 <EditorialImage
                   src={imageUrl}
-                  alt={showFlyers && flyerUrl ? `${pkg.name} package flyer` : `${pkg.name} event styling`}
+                  alt={showFlyers && flyerUrl ? `${pkg.name} package flyer` : (pkg.photoUrl && pkg.photoAlt) || `${pkg.name} event styling`}
                   fill
                   className="object-cover transition-transform duration-700 hover:scale-105"
                   sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"

@@ -13,6 +13,7 @@ const packageFixture: PublicPackage = {
   inclusions: '["Personal coordination"]',
   isPlaceholder: false,
   photoUrl: '/images/gallery/shoes-rings-invitation-white-roses.jpg',
+  photoAlt: null,
 }
 
 describe('public image grids', () => {

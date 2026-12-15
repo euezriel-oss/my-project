@@ -52,4 +52,4 @@ dev.db.backup*
 /.eventguru-visual-uploads
 
 .claude/
-.impeccable/
+.impeccable/.claude-backup/

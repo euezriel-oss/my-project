@@ -126,13 +126,13 @@ describe('sub-admin schedule and booking DTOs', () => {
     const pkg = await createPackage(null)
     anonymous()
     expect((await submitBooking(request('/api/bookings', 'POST', {
-      type: 'PACKAGE', packageId: pkg.id, eventType: 'Wedding', eventDate: '2030-01-01', venue: 'X', expectedGuestCount: 10, agreementAccepted: true, selectedAddOns: [],
+      type: 'PACKAGE', packageId: pkg.id, eventType: 'Wedding', eventDate: '2030-01-01', venue: 'Test Hall', venueType: 'Other', expectedGuestCount: 10, agreementAccepted: true, selectedAddOns: [],
     }))).status).toBe(401)
 
     const client = await createUser('CLIENT')
     actAs(client)
     expect((await submitBooking(request('/api/bookings', 'POST', {
-      type: 'PACKAGE', packageId: 'does-not-exist', eventType: 'Wedding', eventDate: '2030-01-01', venue: 'X', expectedGuestCount: 10, agreementAccepted: true, selectedAddOns: [],
+      type: 'PACKAGE', packageId: 'does-not-exist', eventType: 'Wedding', eventDate: '2030-01-01', venue: 'Test Hall', venueType: 'Other', expectedGuestCount: 10, agreementAccepted: true, selectedAddOns: [],
     }))).status).toBe(400)
   })
 })

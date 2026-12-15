@@ -220,8 +220,12 @@ async function main() {
       { route: `/client/bookings/${sampleBooking.id}`, session: sessions.client },
       { route: '/owner/dashboard', session: sessions.owner },
       { route: '/owner/calendar', session: sessions.owner },
+      { route: '/owner/packages', session: sessions.owner },
+      { route: '/owner/gallery', session: sessions.owner },
+      { route: '/owner/venues', session: sessions.owner },
       { route: '/owner/reports', session: sessions.owner },
       { route: '/sub-admin/schedule', session: sessions.sub },
+      { route: '/sub-admin/profile', session: sessions.sub },
     ]
 
     browser = await chromium.launch(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH

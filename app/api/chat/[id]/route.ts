@@ -31,7 +31,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         messages: {
           include: {
             sender: { select: { id: true, firstName: true, lastName: true, role: true } },
-            replyTo: { select: { id: true, content: true, imageUrl: true } },
+            replyTo: { select: { id: true, content: true, imageUrl: true, sender: { select: { id: true, firstName: true, lastName: true, role: true } } } },
           },
           orderBy: { createdAt: 'asc' },
         },

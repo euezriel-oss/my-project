@@ -1,0 +1,72 @@
+- generic [ref=e3]:
+  - complementary [ref=e4]:
+    - heading "Conversations" [level=2] [ref=e6]
+    - button [ref=e8] [cursor=pointer]:
+      - paragraph [ref=e10]: Inquiry · Ari Santos
+      - paragraph [ref=e11]: "Ari: Conversation message 14"
+  - generic [ref=e12]:
+    - paragraph [ref=e15]: Inquiry with Mr. E
+    - generic [ref=e16]:
+      - generic [ref=e18]:
+        - paragraph [ref=e19]: Mr. E
+        - paragraph [ref=e20]: Mr. E original words
+        - paragraph [ref=e21]: 06:00 PM
+        - button "Reply" [ref=e22] [cursor=pointer]
+      - generic [ref=e27]:
+        - paragraph [ref=e28]: Client original words
+        - paragraph [ref=e29]: 06:01 PM
+      - generic [ref=e31]:
+        - paragraph [ref=e32]: Mr. E
+        - paragraph [ref=e33]: Conversation message 3
+        - paragraph [ref=e34]: 06:02 PM
+        - button "Reply" [ref=e35] [cursor=pointer]
+      - generic [ref=e40]:
+        - paragraph [ref=e41]: Conversation message 4
+        - paragraph [ref=e42]: 06:03 PM
+      - generic [ref=e44]:
+        - paragraph [ref=e45]: Mr. E
+        - paragraph [ref=e46]: Conversation message 5
+        - paragraph [ref=e47]: 06:04 PM
+        - button "Reply" [ref=e48] [cursor=pointer]
+      - generic [ref=e53]:
+        - paragraph [ref=e54]: Conversation message 6
+        - paragraph [ref=e55]: 06:05 PM
+      - generic [ref=e57]:
+        - paragraph [ref=e58]: Mr. E
+        - paragraph [ref=e59]: Conversation message 7
+        - paragraph [ref=e60]: 06:06 PM
+        - button "Reply" [ref=e61] [cursor=pointer]
+      - generic [ref=e66]:
+        - paragraph [ref=e67]: Conversation message 8
+        - paragraph [ref=e68]: 06:07 PM
+      - generic [ref=e70]:
+        - paragraph [ref=e71]: Mr. E
+        - paragraph [ref=e72]: Conversation message 9
+        - paragraph [ref=e73]: 06:08 PM
+        - button "Reply" [ref=e74] [cursor=pointer]
+      - generic [ref=e79]:
+        - paragraph [ref=e80]: Conversation message 10
+        - paragraph [ref=e81]: 06:09 PM
+      - generic [ref=e83]:
+        - paragraph [ref=e84]: Mr. E
+        - paragraph [ref=e85]: Conversation message 11
+        - paragraph [ref=e86]: 06:10 PM
+        - button "Reply" [ref=e87] [cursor=pointer]
+      - generic [ref=e92]:
+        - paragraph [ref=e93]: Conversation message 12
+        - paragraph [ref=e94]: 06:11 PM
+      - generic [ref=e96]:
+        - paragraph [ref=e97]: Mr. E
+        - button "Scroll to original message from You" [ref=e98] [cursor=pointer]:
+          - generic [ref=e99]: Replying to You
+          - generic [ref=e100]: Client original words
+        - paragraph [ref=e101]: Conversation message 13
+        - paragraph [ref=e102]: 06:12 PM
+        - button "Reply" [ref=e103] [cursor=pointer]
+      - generic [ref=e108]:
+        - paragraph [ref=e109]: Conversation message 14
+        - paragraph [ref=e110]: 06:13 PM
+    - generic [ref=e111]:
+      - generic "Attach a photo" [ref=e112] [cursor=pointer]
+      - textbox "Write a message…" [ref=e117]
+      - button "Send message" [disabled] [ref=e118]

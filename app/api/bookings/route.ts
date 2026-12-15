@@ -8,6 +8,7 @@ import { getDateBlock } from '@/lib/bookings'
 import { getSettings } from '@/lib/settings'
 import { removeUploads, saveUpload, type SavedUpload } from '@/lib/uploads'
 import { createNotification } from '@/lib/notifications'
+import { OCCASION_OPTIONS, VENUE_TYPES, findListedOption, validateCustomText } from '@/lib/event-options'
 
 const BOOKING_STATUSES = [
   'PENDING', 'APPROVED', 'DATE_UNAVAILABLE', 'REJECTED', 'COMPLETED',
@@ -36,6 +37,8 @@ const bookingSchema = z.object({
   eventType: z.string().trim().min(1, 'Event type is required').max(100),
   eventDate: calendarDate,
   venue: z.string().trim().min(1, 'Venue is required').max(300),
+  venueType: z.string().trim().max(100).optional(),
+  occasionCategory: z.string().trim().max(100).optional(),
   expectedGuestCount: z.coerce.number().int().min(1).max(100000),
   preferredTheme: optionalText(300),
   budget: z.preprocess(
@@ -100,6 +103,47 @@ export async function POST(request: NextRequest) {
       if (!pkg) return jsonError('The selected package is unavailable', 400)
     }
 
+    // C2: the same venue/occasion rules apply whether or not the request used the UI.
+    if (!body.venueType || !(VENUE_TYPES as readonly string[]).includes(body.venueType)) {
+      return jsonError('Choose a valid venue type', 400)
+    }
+    const listedVenues = await prisma.venue.findMany({
+      where: { type: body.venueType, isActive: true },
+      select: { id: true, name: true },
+    })
+    const listedVenueName = findListedOption(body.venue, listedVenues.map((venue) => venue.name))
+    let venueName: string
+    let venueId: string | null = null
+    let venueIsCustom = false
+    if (listedVenueName) {
+      venueName = listedVenueName
+      venueId = listedVenues.find((venue) => venue.name === listedVenueName)?.id || null
+    } else {
+      const customVenue = validateCustomText(body.venue)
+      if (!customVenue.ok) return jsonError(customVenue.error, 400)
+      venueName = customVenue.value
+      venueIsCustom = true
+    }
+
+    let occasionCategory: string | null = null
+    let eventTypeName = body.eventType
+    let eventTypeIsCustom = false
+    if (body.type === 'CUSTOM') {
+      if (!body.occasionCategory || !Object.prototype.hasOwnProperty.call(OCCASION_OPTIONS, body.occasionCategory)) {
+        return jsonError('Choose a valid occasion category', 400)
+      }
+      occasionCategory = body.occasionCategory
+      const listedOccasion = findListedOption(body.eventType, OCCASION_OPTIONS[occasionCategory])
+      if (listedOccasion) {
+        eventTypeName = listedOccasion
+      } else {
+        const customOccasion = validateCustomText(body.eventType)
+        if (!customOccasion.ok) return jsonError(customOccasion.error, 400)
+        eventTypeName = customOccasion.value
+        eventTypeIsCustom = true
+      }
+    }
+
     const dateBlock = await getDateBlock(body.eventDate)
     if (dateBlock.blocked) return jsonError(dateBlock.reason || 'This date is unavailable', 409)
 
@@ -139,9 +183,14 @@ export async function POST(request: NextRequest) {
           clientId: user.id,
           packageId: body.type === 'PACKAGE' ? body.packageId : null,
           type: body.type,
-          eventType: body.eventType,
+          eventType: eventTypeName,
           eventDate: body.eventDate,
-          venue: body.venue,
+          venue: venueName,
+          venueType: body.venueType,
+          venueId,
+          venueIsCustom,
+          occasionCategory,
+          eventTypeIsCustom,
           expectedGuestCount: body.expectedGuestCount,
           preferredTheme: body.preferredTheme,
           budget: body.budget,

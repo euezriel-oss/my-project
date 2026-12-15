@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { KeyRound, Loader2, Mail, Plus, Send, Shield, UserRoundCheck, UserRoundX } from 'lucide-react'
 import { useFeedback } from '@/components/FeedbackProvider'
+import { PhoneInput } from '@/components/PhoneInput'
 
 interface SubAdmin { id: string; firstName: string; lastName: string; email: string; phone: string; isActive: boolean; mustChangePassword: boolean; createdAt: string }
 interface SentMessage { id: string; title: string; message: string; type: string; emailSent: boolean; isRead: boolean; openedAt: string | null; createdAt: string; receiver: { id: string; firstName: string; lastName: string; email: string } }
@@ -19,6 +20,7 @@ export function SubAdminManager() {
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [newAdmin, setNewAdmin] = useState({ firstName: '', lastName: '', email: '', phone: '', temporaryPassword: '' })
+  const [formVersion, setFormVersion] = useState(0)
   const [resetFor, setResetFor] = useState('')
   const [resetPassword, setResetPassword] = useState('')
   const [draft, setDraft] = useState({ receiverId: 'ALL', title: '', message: '', type: 'UPDATE' as (typeof TYPES)[number], eventId: '' })
@@ -28,6 +30,7 @@ export function SubAdminManager() {
       fetch('/api/sub-admins', { cache: 'no-store' }), fetch('/api/sub-admin-notifications', { cache: 'no-store' }), fetch('/api/bookings', { cache: 'no-store' }),
     ])
     if (adminsResponse.ok) setSubAdmins((await adminsResponse.json()).subAdmins || [])
+    else setFeedback('Could not load the sub-admin list. Refresh to try again.')
     if (messagesResponse.ok) setMessages((await messagesResponse.json()).messages || [])
     if (bookingsResponse.ok) setEvents(((await bookingsResponse.json()).bookings || []).filter((event: EventOption & { status: string }) => ['APPROVED', 'COMPLETED'].includes(event.status)))
   }, [])
@@ -35,7 +38,7 @@ export function SubAdminManager() {
 
   const createAdmin = async (event: FormEvent) => {
     event.preventDefault(); setBusy(true); setFeedback('')
-    try { const response = await fetch('/api/sub-admins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newAdmin) }); const data = await response.json(); if (!response.ok) throw new Error(data.error); setFeedback(`Sub-admin created. Share the temporary password in person: ${newAdmin.temporaryPassword}`); setNewAdmin({ firstName: '', lastName: '', email: '', phone: '', temporaryPassword: '' }); await load() } catch (error) { setFeedback(error instanceof Error ? error.message : 'Could not create sub-admin') } finally { setBusy(false) }
+    try { const response = await fetch('/api/sub-admins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newAdmin) }); const data = await response.json(); if (!response.ok) throw new Error(data.error); setFeedback(`Sub-admin created. Share the temporary password in person: ${newAdmin.temporaryPassword}`); setNewAdmin({ firstName: '', lastName: '', email: '', phone: '', temporaryPassword: '' }); setFormVersion((v) => v + 1); await load() } catch (error) { setFeedback(error instanceof Error ? error.message : 'Could not create sub-admin') } finally { setBusy(false) }
   }
   const patchAdmin = async (id: string, body: Record<string, unknown>) => {
     setBusy(true); setFeedback('')
@@ -66,7 +69,13 @@ export function SubAdminManager() {
           <input required placeholder="First name" value={newAdmin.firstName} onChange={(event) => setNewAdmin({ ...newAdmin, firstName: event.target.value })} className={field} />
           <input required placeholder="Last name" value={newAdmin.lastName} onChange={(event) => setNewAdmin({ ...newAdmin, lastName: event.target.value })} className={field} />
           <input required type="email" placeholder="Email" value={newAdmin.email} onChange={(event) => setNewAdmin({ ...newAdmin, email: event.target.value })} className={field} />
-          <input placeholder="Phone (optional)" value={newAdmin.phone} onChange={(event) => setNewAdmin({ ...newAdmin, phone: event.target.value })} className={field} />
+          <PhoneInput
+            key={`new-sub-admin-phone-${formVersion}`}
+            id="new-sub-admin-phone"
+            label="Phone (optional)"
+            onChange={(value) => setNewAdmin((current) => ({ ...current, phone: value }))}
+            errorId="new-sub-admin-phone-error"
+          />
           <input required type="text" minLength={8} placeholder="Temporary password (8+ chars)" value={newAdmin.temporaryPassword} onChange={(event) => setNewAdmin({ ...newAdmin, temporaryPassword: event.target.value })} className={field} />
           <button disabled={busy} className="flex items-center justify-center gap-2 rounded-xl bg-teal px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Create sub-admin</button>
         </div>

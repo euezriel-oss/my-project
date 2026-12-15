@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader } from 'lucide-react'
+import { PhoneInput } from '@/components/PhoneInput'
 
 type RegisterField = 'firstName' | 'lastName' | 'email' | 'phone' | 'password' | 'confirmPassword'
 type RegisterErrors = Partial<Record<RegisterField, string>>
@@ -113,9 +114,14 @@ export default function RegisterPage() {
               {fieldError('email')}
             </div>
             <div>
-              <label htmlFor="register-phone" className="mb-2 block text-sm font-semibold">Phone number</label>
-              <input id="register-phone" name="phone" type="tel" value={formData.phone} onChange={handleChange} className={inputClass('phone')} autoComplete="tel" inputMode="tel" maxLength={32} placeholder="0977 186 2707" disabled={loading} {...errorProps('phone')} />
-              {fieldError('phone')}
+              <PhoneInput
+                id="register-phone"
+                label="Phone number"
+                onChange={(value) => setFormData((current) => ({ ...current, phone: value }))}
+                required
+                error={fieldErrors.phone}
+                errorId="register-phone-error"
+              />
             </div>
             <div>
               <label htmlFor="register-password" className="mb-2 block text-sm font-semibold">Password</label>

@@ -1,7 +1,8 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { useFeedback } from '@/components/FeedbackProvider'
@@ -17,6 +18,8 @@ interface PackageItem {
   inclusions: string
   isPlaceholder: boolean
   isActive: boolean
+  photoUrl: string | null
+  photoAlt: string | null
 }
 
 export default function OwnerPackagesPage() {
@@ -34,6 +37,39 @@ export default function OwnerPackagesPage() {
   const [inclusionsText, setInclusionsText] = useState('')
   const [isPlaceholder, setIsPlaceholder] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [photoFile, setPhotoFile] = useState<File | null>(null)
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoAltText, setPhotoAltText] = useState('')
+  const [savingPhoto, setSavingPhoto] = useState(false)
+  const photoPreviewRef = useRef<string | null>(null)
+  const editingPackage = packages.find((pkg) => pkg.id === editingId) || null
+
+  const clearPhotoSelection = () => {
+    if (photoPreviewRef.current) { URL.revokeObjectURL(photoPreviewRef.current); photoPreviewRef.current = null }
+    setPhotoFile(null)
+    setPhotoPreview(null)
+  }
+
+  useEffect(() => () => {
+    if (photoPreviewRef.current) URL.revokeObjectURL(photoPreviewRef.current)
+  }, [])
+
+  const handlePhotoSelection = (file: File | null) => {
+    clearPhotoSelection()
+    if (!file) return
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast('Package photos must be JPG, PNG, or WEBP images.', 'error')
+      return
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast('Images must be 5 MB or smaller.', 'error')
+      return
+    }
+    const url = URL.createObjectURL(file)
+    photoPreviewRef.current = url
+    setPhotoFile(file)
+    setPhotoPreview(url)
+  }
 
   const fetchPackages = async () => {
     try {
@@ -51,8 +87,56 @@ export default function OwnerPackagesPage() {
     fetchPackages()
   }, [])
 
+  const handleSavePhoto = async () => {
+    if (!editingId) return
+    setSavingPhoto(true)
+    try {
+      const form = new FormData()
+      if (photoFile) form.set('image', photoFile)
+      form.set('alt', photoAltText.trim())
+      const res = await fetch(`/api/packages/${editingId}/photo`, { method: 'POST', body: form })
+      const data: { error?: string } | null = await res.json().catch(() => null)
+      if (res.ok) {
+        clearPhotoSelection()
+        toast(photoFile ? 'Package photo updated.' : 'Alt text updated.')
+        await fetchPackages()
+      } else {
+        toast(data?.error || 'Failed to update the photo.', 'error')
+      }
+    } catch {
+      toast('Error updating the photo.', 'error')
+    } finally {
+      setSavingPhoto(false)
+    }
+  }
+
+  const handleRemovePhoto = async () => {
+    if (!editingId) return
+    if (!(await askConfirmation({
+      title: 'Remove this package photo?',
+      description: 'The public packages page will fall back to the default styling image.',
+      confirmLabel: 'Remove photo',
+      destructive: true,
+    }))) return
+    try {
+      const res = await fetch(`/api/packages/${editingId}/photo`, { method: 'DELETE' })
+      if (res.ok) {
+        clearPhotoSelection()
+        setPhotoAltText('')
+        toast('Package photo removed.')
+        await fetchPackages()
+      } else {
+        toast('Failed to remove the photo.', 'error')
+      }
+    } catch {
+      toast('Error removing the photo.', 'error')
+    }
+  }
+
   const handleOpenCreate = () => {
     setEditingId(null)
+    clearPhotoSelection()
+    setPhotoAltText('')
     setName('')
     setEventType('CHURCH')
     setBasePrice('')
@@ -64,6 +148,8 @@ export default function OwnerPackagesPage() {
 
   const handleOpenEdit = (pkg: PackageItem) => {
     setEditingId(pkg.id)
+    clearPhotoSelection()
+    setPhotoAltText(pkg.photoAlt || '')
     setName(pkg.name)
     setEventType(pkg.eventType)
     setBasePrice(pkg.basePrice !== null ? String(pkg.basePrice) : '')
@@ -236,7 +322,11 @@ export default function OwnerPackagesPage() {
 
                     <div className="space-y-1 pt-2 border-t border-gray-100">
                       <p className="text-xs font-semibold text-charcoal">Key Inclusions:</p>
-                      <ul className="text-xs text-text-secondary space-y-1 list-disc list-inside max-h-32 overflow-y-auto">
+                      <ul
+                        tabIndex={0}
+                        aria-label={`Key inclusions for ${pkg.name}`}
+                        className="text-xs text-text-secondary space-y-1 list-disc list-inside max-h-32 overflow-y-auto rounded focus:outline-none focus:ring-2 focus:ring-teal"
+                      >
                         {incs.map((inc, i) => (
                           <li key={i} className="truncate">{inc}</li>
                         ))}
@@ -254,7 +344,7 @@ export default function OwnerPackagesPage() {
                     </button>
                     <button
                       onClick={() => handleDelete(pkg.id)}
-                      className="px-3.5 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 font-semibold text-xs transition-all flex items-center space-x-1"
+                      className="px-3.5 py-2 rounded-xl bg-red-50 text-red-700 hover:bg-red-100 font-semibold text-xs transition-all flex items-center space-x-1"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Deactivate</span>
@@ -269,7 +359,7 @@ export default function OwnerPackagesPage() {
 
       <Dialog
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => { setModalOpen(false); clearPhotoSelection() }}
         title={editingId ? 'Edit Event Package' : 'Create New Event Package'}
         wide
       >
@@ -341,6 +431,37 @@ export default function OwnerPackagesPage() {
                   required
                 />
               </div>
+
+              {editingId ? (
+                <div className="space-y-3 rounded-xl border border-teal/10 p-4">
+                  <p className="text-xs font-semibold text-charcoal">Package photo</p>
+                  <div className="flex flex-col gap-4 sm:flex-row">
+                    <div className="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-xl bg-gray-100 sm:w-48">
+                      {photoPreview || editingPackage?.photoUrl ? (
+                        <Image src={photoPreview || editingPackage?.photoUrl || ''} alt={photoAltText || 'Package photo preview'} width={280} height={200} unoptimized className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="px-3 text-center text-[11px] text-text-secondary">No photo uploaded</span>
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <label htmlFor="package-photo" className="block text-xs font-semibold text-charcoal">Upload or replace (JPG, PNG, WEBP, max 5 MB)</label>
+                      <input id="package-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handlePhotoSelection(e.target.files?.[0] || null)} className="w-full rounded-xl border border-teal/20 p-2 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-teal/10 file:px-3 file:py-1.5 file:font-semibold file:text-teal" />
+                      <label htmlFor="package-photo-alt" className="block text-xs font-semibold text-charcoal">Alt text (describes the photo)</label>
+                      <input id="package-photo-alt" type="text" value={photoAltText} maxLength={300} onChange={(e) => setPhotoAltText(e.target.value)} placeholder="e.g. White roses along a church aisle" className="w-full px-4 py-2.5 rounded-xl border border-teal/20 text-sm focus:outline-none focus:ring-2 focus:ring-teal" />
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onClick={handleSavePhoto} disabled={savingPhoto} className="px-4 py-2 rounded-xl bg-teal text-white text-xs font-semibold hover:bg-teal/90 disabled:opacity-50">
+                          {savingPhoto ? 'Saving…' : photoFile ? 'Upload photo' : 'Save alt text'}
+                        </button>
+                        {editingPackage?.photoUrl && (
+                          <button type="button" onClick={handleRemovePhoto} className="px-4 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100">Remove photo</button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-text-secondary">Save the package first, then reopen it to add a photo.</p>
+              )}
 
               <div className="flex items-center space-x-2 pt-2">
                 <input

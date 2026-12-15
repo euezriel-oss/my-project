@@ -51,7 +51,7 @@ export default async function PackageDetailPage({ params }: { params: Promise<{ 
         <div className="relative mb-8 aspect-video overflow-hidden rounded-2xl bg-gray-100">
           <EditorialImage
             src={coverPhoto}
-            alt={`${pkg.name} event styling by Mr. E`}
+            alt={(pkg.photoUrl && pkg.photoAlt) || `${pkg.name} event styling by Mr. E`}
             fill
             priority
             className="object-cover"

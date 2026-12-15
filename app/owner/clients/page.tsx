@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
-import { Users, Search, Filter, MoreVertical, Mail, Phone, Calendar, MapPin, Loader, ChevronLeft, ChevronRight } from 'lucide-react'
+import Link from 'next/link'
+import { Users, Search, Filter, Mail, Phone, Calendar, Loader, ChevronLeft, ChevronRight } from 'lucide-react'
 
 interface Client {
   id: string
@@ -20,7 +21,7 @@ interface Client {
     id: string
     eventDate: string
     status: string
-    package: { name: string }
+    package: { name: string } | null
   }>
 }
 
@@ -31,10 +32,12 @@ export default function OwnerClientsPage() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
+  const [loadError, setLoadError] = useState('')
   const clientsPerPage = 10
 
   const fetchClients = useCallback(async () => {
     setLoading(true)
+    setLoadError('')
     try {
       const params = new URLSearchParams({
         page: String(currentPage),
@@ -47,9 +50,12 @@ export default function OwnerClientsPage() {
       if (res.ok) {
         setClients(data.clients || [])
         setTotalPages(data.totalPages || 1)
+      } else {
+        setLoadError(data?.error || 'Could not load clients. Please try again.')
       }
     } catch (err) {
       console.error(err)
+      setLoadError('Could not load clients. Check your connection and try again.')
     } finally {
       setLoading(false)
     }
@@ -142,7 +148,15 @@ export default function OwnerClientsPage() {
 
         {/* Clients Table */}
         <div className="bg-white rounded-2xl shadow-soft border border-teal/10 overflow-hidden">
-          {loading ? (
+          {loadError && !loading ? (
+            <div className="p-12 text-center space-y-4">
+              <h3 className="font-serif text-xl font-semibold text-charcoal">Could not load clients</h3>
+              <p className="text-sm text-text-secondary">{loadError}</p>
+              <button onClick={fetchClients} className="rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white">
+                Try again
+              </button>
+            </div>
+          ) : loading ? (
             <div className="p-12 text-center">
               <Loader className="w-8 h-8 text-teal animate-spin mx-auto mb-3" />
               <p className="text-charcoal/60 text-sm">Loading clients...</p>
@@ -206,7 +220,7 @@ export default function OwnerClientsPage() {
                             {latestBooking ? (
                               <>
                                 <p className="font-medium text-charcoal truncate max-w-xs">
-                                  {latestBooking.package.name}
+                                  {latestBooking.package?.name || 'Custom Event'}
                                 </p>
                                 <p className="text-xs">
                                   {formatDate(latestBooking.eventDate)} · {latestBooking.status}
@@ -232,18 +246,26 @@ export default function OwnerClientsPage() {
                           </td>
                           <td className="p-4 text-right">
                             <div className="flex items-center justify-end space-x-2">
-                              <button
+                              {latestBooking ? (
+                                <Link
+                                  href={`/owner/bookings/${latestBooking.id}`}
+                                  className="p-2 rounded-lg text-ink-secondary hover:text-teal hover:bg-teal/10 transition-colors"
+                                  title="View latest booking"
+                                >
+                                  <Calendar className="w-5 h-5" />
+                                </Link>
+                              ) : (
+                                <span className="p-2 text-ink-secondary/40" title="No bookings yet">
+                                  <Calendar className="w-5 h-5" />
+                                </span>
+                              )}
+                              <a
+                                href={`mailto:${client.email}`}
                                 className="p-2 rounded-lg text-ink-secondary hover:text-teal hover:bg-teal/10 transition-colors"
-                                title="View Details"
+                                title={`Email ${client.firstName}`}
                               >
-                                <Calendar className="w-5 h-5" />
-                              </button>
-                              <button
-                                className="p-2 rounded-lg text-ink-secondary hover:text-teal hover:bg-teal/10 transition-colors"
-                                title="More Options"
-                              >
-                                <MoreVertical className="w-5 h-5" />
-                              </button>
+                                <Mail className="w-5 h-5" />
+                              </a>
                             </div>
                           </td>
                         </tr>

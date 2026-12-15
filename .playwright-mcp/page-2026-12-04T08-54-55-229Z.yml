@@ -1,0 +1,62 @@
+- generic [ref=e3]:
+  - button "Choose test date" [ref=e4]
+  - generic [ref=e5]:
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - text: Chosen date *
+        - generic "Chosen date *" [active] [ref=e8]: Pick from the calendar
+        - alert [ref=e36]: Choose an available date from the calendar.
+      - generic [ref=e12]:
+        - text: Expected guests *
+        - spinbutton "Expected guests *" [ref=e13]: "100"
+    - generic [ref=e14]:
+      - generic [ref=e15]:
+        - text: City
+        - paragraph [ref=e16]: Bacolod City
+      - generic [ref=e17]:
+        - text: Venue type *
+        - combobox "Venue type *" [ref=e18]:
+          - option "Choose a venue type"
+          - option "Church"
+          - option "Hotel"
+          - option "Resort"
+          - option "Function hall or events place"
+          - option "Restaurant"
+          - option "Garden or outdoor" [selected]
+          - option "Private home"
+          - option "Other"
+    - generic [ref=e19]:
+      - text: Venue *
+      - combobox "Venue *" [ref=e21]: abc
+    - generic [ref=e22]:
+      - text: Occasion category *
+      - combobox "Occasion category *" [invalid] [ref=e23]:
+        - option "Choose an occasion category" [selected]
+        - option "Wedding"
+        - option "Debut"
+        - option "Birthday"
+        - option "Christening"
+        - option "Corporate"
+        - option "Other"
+      - alert [ref=e38]: Choose an occasion category.
+    - generic [ref=e24]:
+      - text: Specific occasion *
+      - combobox "Specific occasion *" [disabled] [invalid] [ref=e26]
+      - alert [ref=e39]: Choose or describe the occasion.
+    - generic [ref=e27]:
+      - text: Budget conversation (shared with Mr. E only)
+      - combobox "Budget conversation (shared with Mr. E only)" [ref=e28]:
+        - option "Prefer to discuss personally" [selected]
+        - option "I have a budget to share privately"
+        - option "I need guidance setting a budget"
+        - option "Keep the plan flexible for now"
+    - generic [ref=e29]:
+      - text: Decor wishes & must-haves
+      - textbox "Decor wishes & must-haves" [ref=e30]:
+        - /placeholder: Tell Mr. E the mood, colors, and details you dream of…
+    - generic [ref=e31]:
+      - text: Reference photos (up to 6)
+      - button "Reference photos (up to 6)" [ref=e32]
+    - button "Accept test agreement" [ref=e33]
+    - button "Send booking request to Mr. E" [ref=e34]
+    - paragraph [ref=e35]: Your date is held only after Mr. E approves. Pending requests do not block the date for others.

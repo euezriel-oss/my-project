@@ -1,4 +1,4 @@
-import { MapPin, Phone, Mail, Facebook, Calendar, Sparkles } from 'lucide-react'
+import { MapPin, Calendar, Sparkles } from 'lucide-react'
 import { getSession } from '@/lib/session'
 import { ContactInquiry } from './ContactInquiry'
 
@@ -77,45 +77,11 @@ export default async function ContactPage() {
                     <MapPin className="h-6 w-6 text-teal" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-charcoal">Our Studio</h3>
+                    <h3 className="font-semibold text-charcoal">Service Area</h3>
                     <p className="mt-1 text-sm text-ink-secondary">
-                      715 B.S. Aquino Dr., Brgy. Villamonte<br />
-                      Bacolod City, Negros Occidental 6100
+                      Bacolod City, Negros Occidental<br />
+                      Office visits by appointment
                     </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-4 rounded-xl border border-teal/10 bg-white p-4 shadow-soft">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal/10">
-                    <Phone className="h-6 w-6 text-teal" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-charcoal">Phone</h3>
-                    <a href="tel:09771862707" className="mt-1 block text-sm text-ink-secondary transition-colors hover:text-teal">
-                      0977 186 2707
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-4 rounded-xl border border-teal/10 bg-white p-4 shadow-soft">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal/10">
-                    <Mail className="h-6 w-6 text-teal" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-charcoal">Email</h3>
-                    <a href="mailto:e.eventguru@gmail.com" className="mt-1 block text-sm text-ink-secondary transition-colors hover:text-teal">
-                      e.eventguru@gmail.com
-                    </a>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-4 rounded-xl border border-teal/10 bg-white p-4 shadow-soft">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-teal/10">
-                    <Facebook className="h-6 w-6 text-teal" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-charcoal">Facebook</h3>
-                    <p className="mt-1 text-sm text-ink-secondary">Mr. E - The EventGuru Coordinator &amp; Stylist</p>
                   </div>
                 </div>
               </div>

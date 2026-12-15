@@ -3,16 +3,45 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EditorialImage } from '@/components/EditorialImage'
 import { Sparkles, ChevronLeft, ChevronRight, X, Expand } from 'lucide-react'
-import { galleryImages, categories, type GalleryImage } from '@/lib/gallery'
+import { galleryImages as staticGalleryImages, categories as staticCategories, galleryImageSrc, type GalleryImage } from '@/lib/gallery'
 
 export function GalleryBrowser() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [lightboxOpen, setLightboxOpen] = useState<GalleryImage | null>(null)
   const [lightboxIndex, setLightboxIndex] = useState(0)
+  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>(staticGalleryImages)
+  const [categories, setCategories] = useState<string[]>(staticCategories)
+
+  // Fetch gallery images from DB, fallback to static data
+  useEffect(() => {
+    fetch('/api/gallery')
+      .then(res => res.json())
+      .then(data => {
+        // The database is the source of truth once it answers: an empty list
+        // means the owner hid or deleted everything, not "show static photos".
+        if (Array.isArray(data.images)) {
+          const dbImages: GalleryImage[] = data.images.map((img: any) => ({
+            id: img.id,
+            file: img.file,
+            title: img.title,
+            category: img.category,
+            alt: img.alt,
+            orientation: img.orientation,
+          }))
+          setGalleryImages(dbImages)
+          // Extract unique categories from DB images
+          const uniqueCategories = ['All', ...Array.from(new Set(dbImages.map(img => img.category)))]
+          setCategories(uniqueCategories)
+        }
+      })
+      .catch(err => {
+        console.error('Failed to fetch gallery from API, using static data:', err)
+      })
+  }, [])
 
   const filteredImages = useMemo(
     () => selectedCategory === 'All' ? galleryImages : galleryImages.filter((img) => img.category === selectedCategory),
-    [selectedCategory],
+    [selectedCategory, galleryImages],
   )
 
   const openLightbox = useCallback((image: GalleryImage) => {
@@ -37,6 +66,21 @@ export function GalleryBrowser() {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
   const restoreFocusRef = useRef<HTMLElement | null>(null)
+  const touchStartX = useRef<number | null>(null)
+
+  // Mobile swipe: record the touch start X, then on release compare the delta.
+  // A horizontal swipe past the threshold navigates; vertical scrolls are ignored.
+  const SWIPE_THRESHOLD = 50
+  const onTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.changedTouches[0]?.clientX ?? null
+  }, [])
+  const onTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (touchStartX.current === null) return
+    const deltaX = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current
+    touchStartX.current = null
+    if (Math.abs(deltaX) < SWIPE_THRESHOLD) return
+    navigateLightbox(deltaX < 0 ? 'next' : 'prev')
+  }, [navigateLightbox])
 
   // Keyboard navigation, focus trap, and scroll lock
   useEffect(() => {
@@ -120,7 +164,7 @@ export function GalleryBrowser() {
                 <div className="absolute inset-0 bg-gradient-to-br from-teal-50 to-sage-50" />
 
                 <EditorialImage
-                  src={`/images/gallery/${image.file}`}
+                  src={galleryImageSrc(image.file)}
                   alt={image.alt}
                   fill
                   className={`object-cover transition-transform duration-700 group-hover:scale-105 ${
@@ -161,6 +205,8 @@ export function GalleryBrowser() {
           ref={dialogRef}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4"
           onClick={closeLightbox}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
           role="dialog"
           aria-modal="true"
           aria-label="Image preview"
@@ -196,7 +242,7 @@ export function GalleryBrowser() {
           <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
             <div className="relative h-[65vh] w-full sm:h-[70vh]">
               <EditorialImage
-                src={`/images/gallery/${lightboxOpen.file}`}
+                src={galleryImageSrc(lightboxOpen.file)}
                 alt={lightboxOpen.alt}
                 fill
                 className="rounded-lg object-contain"

@@ -1,14 +1,18 @@
 'use client'
 
-import { FormEvent, useEffect, useState } from 'react'
+import { FormEvent, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { AlertCircle, CalendarCheck, Loader2, Minus, Plus } from 'lucide-react'
 import { AvailabilityCalendar } from './AvailabilityCalendar'
 import { CancellationAgreementModal } from './CancellationAgreementModal'
+import { FilterableCombobox } from './FilterableCombobox'
+import { CITY, OCCASION_OPTIONS, VENUE_TYPES, validateCustomText } from '@/lib/event-options'
 
 interface PackageLike { id: string; name: string; eventType: string; baseGuestCount: number; inclusions: string; basePrice: number | null }
 interface AddOnOption { id: string; name: string; description: string | null; unit: string; price: number | null; isPlaceholder: boolean }
-type BookingField = 'eventDate' | 'guests' | 'venue' | 'eventType' | 'files' | 'agreement'
+interface ReferencePhoto { file: File; preview: string }
+type BookingField = 'eventDate' | 'guests' | 'venueType' | 'venue' | 'occasionCategory' | 'eventType' | 'files' | 'agreement'
 type BookingErrors = Partial<Record<BookingField, string>>
 
 export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; pkg?: PackageLike }) {
@@ -16,14 +20,26 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
   const [addOns, setAddOns] = useState<AddOnOption[]>([])
   const [selected, setSelected] = useState<Record<string, number>>({})
   const [eventDate, setEventDate] = useState('')
+  const [venueType, setVenueType] = useState('')
+  const [venues, setVenues] = useState<string[]>([])
   const [venue, setVenue] = useState('')
   const [guests, setGuests] = useState(pkg?.baseGuestCount || 100)
+  const [occasionCategory, setOccasionCategory] = useState('')
   const [eventType, setEventType] = useState('')
   const [theme, setTheme] = useState('')
   const [notes, setNotes] = useState('')
   const [budgetRange, setBudgetRange] = useState('')
   const [decorWishes, setDecorWishes] = useState('')
-  const [files, setFiles] = useState<File[]>([])
+  const [referencePhotos, setReferencePhotos] = useState<ReferencePhoto[]>([])
+  // The live list lives in a ref as well as state: the unmount cleanup must
+  // revoke the URLs the user actually selected, not the ones captured when
+  // the cleanup-only effect mounted.
+  const referencePhotosRef = useRef<ReferencePhoto[]>([])
+  const setPhotos = (next: ReferencePhoto[]) => {
+    referencePhotosRef.current = next
+    setReferencePhotos(next)
+  }
+  const files = referencePhotos.map((photo) => photo.file)
   const [accepted, setAccepted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState('')
@@ -34,7 +50,46 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
     fetch('/api/add-ons').then((response) => response.json()).then((data) => setAddOns(data.addOns || [])).catch(() => {})
   }, [mode])
 
+  useEffect(() => {
+    if (!venueType) {
+      setVenues([])
+      return
+    }
+    const controller = new AbortController()
+    fetch(`/api/venues?type=${encodeURIComponent(venueType)}`, { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error('Could not load venues')))
+      .then((data: { venues?: Array<{ name: string }> }) => setVenues((data.venues || []).map((item) => item.name)))
+      .catch((error: unknown) => {
+        if (error instanceof Error && error.name !== 'AbortError') setVenues([])
+      })
+    return () => controller.abort()
+  }, [venueType])
+
   const clearError = (field: BookingField) => setFieldErrors((current) => ({ ...current, [field]: undefined }))
+  // Selecting again always starts a fresh batch: each newly chosen photo gets
+  // its own object URL, every displaced URL is revoked, and the native input
+  // is cleared so picking the same file again still fires onChange.
+  const handlePhotoSelection = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget
+    const chosen = Array.from(input.files || [])
+    input.value = ''
+    if (referencePhotosRef.current.length > 0) {
+      referencePhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview))
+    }
+    setPhotos(chosen.slice(0, 6).map((file) => ({ file, preview: URL.createObjectURL(file) })))
+    setFieldErrors((current) => ({ ...current, files: chosen.length > 6 ? 'Choose no more than 6 reference photos.' : undefined }))
+  }
+  const removePhoto = (photo: ReferencePhoto) => {
+    URL.revokeObjectURL(photo.preview)
+    setPhotos(referencePhotosRef.current.filter((candidate) => candidate !== photo))
+  }
+  const removeAllPhotos = () => {
+    referencePhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview))
+    setPhotos([])
+  }
+  useEffect(() => () => {
+    referencePhotosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview))
+  }, [])
   const toggleAddOn = (id: string) => setSelected((current) => {
     const next = { ...current }
     if (next[id]) delete next[id]
@@ -49,17 +104,29 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
     const nextErrors: BookingErrors = {}
     if (!eventDate) nextErrors.eventDate = 'Choose an available date from the calendar.'
     if (!Number.isInteger(guests) || guests < 1 || guests > 1000) nextErrors.guests = 'Enter between 1 and 1,000 guests.'
-    if (!venue.trim()) nextErrors.venue = 'Enter the venue or event location.'
-    if (mode === 'CUSTOM' && !eventType.trim()) nextErrors.eventType = 'Describe the occasion you are planning.'
+    if (!venueType) nextErrors.venueType = 'Choose a venue type.'
+    if (!venue.trim()) nextErrors.venue = 'Choose or type the venue.'
+    else {
+      const checked = validateCustomText(venue)
+      if (!checked.ok) nextErrors.venue = checked.error
+    }
+    if (mode === 'CUSTOM' && !occasionCategory) nextErrors.occasionCategory = 'Choose an occasion category.'
+    if (mode === 'CUSTOM' && !eventType.trim()) nextErrors.eventType = 'Choose or describe the occasion.'
+    else if (mode === 'CUSTOM') {
+      const checked = validateCustomText(eventType)
+      if (!checked.ok) nextErrors.eventType = checked.error
+    }
     if (files.some((file) => file.size > 5 * 1024 * 1024)) nextErrors.files = 'Each reference photo must be 5 MB or smaller.'
     if (!accepted) nextErrors.agreement = 'Read and accept the cancellation agreement before sending your request.'
     setFieldErrors(nextErrors)
-    const firstInvalid = (['eventDate', 'guests', 'venue', 'eventType', 'files', 'agreement'] as const).find((field) => nextErrors[field])
+    const firstInvalid = (['eventDate', 'guests', 'venueType', 'venue', 'occasionCategory', 'eventType', 'files', 'agreement'] as const).find((field) => nextErrors[field])
     if (firstInvalid) {
       const targetIds: Record<BookingField, string> = {
         eventDate: 'booking-event-date',
         guests: 'booking-guests',
+        venueType: 'booking-venue-type',
         venue: 'booking-venue',
+        occasionCategory: 'booking-occasion-category',
         eventType: 'booking-event-type',
         files: 'booking-reference-photos',
         agreement: 'cancellation-agreement-checkbox',
@@ -77,7 +144,7 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             type: 'PACKAGE', packageId: pkg.id, eventType: pkg.eventType, eventDate,
-            venue: venue.trim(), expectedGuestCount: guests, preferredTheme: theme,
+            venue: venue.trim(), venueType, expectedGuestCount: guests, preferredTheme: theme,
             notes, budgetRange,
             selectedAddOns: Object.entries(selected).map(([addOnId, quantity]) => ({ addOnId, quantity })),
             agreementAccepted: true,
@@ -87,8 +154,10 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
         const form = new FormData()
         form.set('type', 'CUSTOM')
         form.set('eventType', eventType.trim())
+        form.set('occasionCategory', occasionCategory)
         form.set('eventDate', eventDate)
         form.set('venue', venue.trim())
+        form.set('venueType', venueType)
         form.set('expectedGuestCount', String(guests))
         form.set('preferredTheme', theme)
         form.set('notes', notes)
@@ -117,7 +186,7 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <AvailabilityCalendar selectedDate={eventDate} onSelect={(date) => { setEventDate(date); clearError('eventDate') }} />
+      <AvailabilityCalendar selectedDate={eventDate || null} onSelect={(date) => { setEventDate(date || ''); clearError('eventDate') }} />
       <form onSubmit={submit} noValidate className="space-y-5 rounded-2xl border border-teal/10 bg-white p-5 shadow-soft sm:p-6">
         {mode === 'PACKAGE' && pkg && <div className="rounded-xl bg-teal/5 p-4"><p className="font-serif text-lg font-bold">{pkg.name} Package</p><p className="mt-0.5 text-xs text-text-secondary">{pkg.baseGuestCount} base guests · Mr. E will confirm the total with you personally — no price is calculated here.</p></div>}
         <div className="grid gap-4 sm:grid-cols-2">
@@ -132,15 +201,37 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
             {fieldError('guests')}
           </div>
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <span id="booking-city-label" className="mb-1 block text-xs font-bold">City</span>
+            <p aria-labelledby="booking-city-label" className="flex min-h-12 items-center rounded-xl border border-teal/20 bg-teal/5 px-3 py-2.5 text-sm font-medium">{CITY}</p>
+          </div>
+          <div>
+            <label htmlFor="booking-venue-type" className="mb-1 block text-xs font-bold">Venue type *</label>
+            <select id="booking-venue-type" name="venueType" value={venueType} onChange={(event) => { setVenueType(event.target.value); setVenue(''); setVenues([]); clearError('venueType'); clearError('venue') }} className={field('venueType')} disabled={submitting} {...errorProps('venueType')}>
+              <option value="">Choose a venue type</option>
+              {VENUE_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
+            </select>
+            {fieldError('venueType')}
+          </div>
+        </div>
         <div>
-          <label htmlFor="booking-venue" className="mb-1 block text-xs font-bold">Venue / location *</label>
-          <input id="booking-venue" name="venue" value={venue} onChange={(event) => { setVenue(event.target.value); clearError('venue') }} maxLength={200} autoComplete="off" className={field('venue')} placeholder="e.g. San Sebastian Cathedral, Bacolod" disabled={submitting} {...errorProps('venue')} />
+          <label htmlFor="booking-venue" className="mb-1 block text-xs font-bold">Venue *</label>
+          <FilterableCombobox id="booking-venue" name="venue" value={venue} options={venues} onChange={(value) => { setVenue(value); clearError('venue') }} customNoun="venue" placeholder={venueType ? 'Choose a venue or type your own' : 'Choose a venue type first'} disabled={submitting || !venueType} className={field('venue')} {...errorProps('venue')} />
           {fieldError('venue')}
         </div>
         {mode === 'CUSTOM' && <>
           <div>
-            <label htmlFor="booking-event-type" className="mb-1 block text-xs font-bold">Occasion *</label>
-            <input id="booking-event-type" name="eventType" value={eventType} onChange={(event) => { setEventType(event.target.value); clearError('eventType') }} maxLength={80} autoComplete="off" className={field('eventType')} placeholder="e.g. Golden wedding anniversary" disabled={submitting} {...errorProps('eventType')} />
+            <label htmlFor="booking-occasion-category" className="mb-1 block text-xs font-bold">Occasion category *</label>
+            <select id="booking-occasion-category" name="occasionCategory" value={occasionCategory} onChange={(event) => { setOccasionCategory(event.target.value); setEventType(''); clearError('occasionCategory'); clearError('eventType') }} className={field('occasionCategory')} disabled={submitting} {...errorProps('occasionCategory')}>
+              <option value="">Choose an occasion category</option>
+              {Object.keys(OCCASION_OPTIONS).map((category) => <option key={category} value={category}>{category}</option>)}
+            </select>
+            {fieldError('occasionCategory')}
+          </div>
+          <div>
+            <label htmlFor="booking-event-type" className="mb-1 block text-xs font-bold">Specific occasion *</label>
+            <FilterableCombobox id="booking-event-type" name="eventType" value={eventType} options={OCCASION_OPTIONS[occasionCategory] || []} onChange={(value) => { setEventType(value); clearError('eventType') }} customNoun="occasion" placeholder={occasionCategory ? 'Choose an occasion or type your own' : 'Choose an occasion category first'} disabled={submitting || !occasionCategory} className={field('eventType')} {...errorProps('eventType')} />
             {fieldError('eventType')}
           </div>
           <label className="block"><span className="mb-1 block text-xs font-bold">Budget conversation (shared with Mr. E only)</span>
@@ -151,12 +242,21 @@ export function BookingRequestForm({ mode, pkg }: { mode: 'PACKAGE' | 'CUSTOM'; 
           </label>
           <div>
             <label htmlFor="booking-reference-photos" className="mb-1 block text-xs font-bold">Reference photos (up to 6)</label>
-            <input id="booking-reference-photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(event) => {
-              const chosen = Array.from(event.target.files || [])
-              setFiles(chosen.slice(0, 6))
-              setFieldErrors((current) => ({ ...current, files: chosen.length > 6 ? 'Choose no more than 6 reference photos.' : undefined }))
-            }} className="min-h-12 w-full rounded-xl border border-teal/20 p-2 text-xs file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-teal/10 file:px-3 file:font-semibold file:text-teal" disabled={submitting} {...errorProps('files')} />
-            {files.length > 0 && <span className="mt-1 block text-[11px] text-teal">{files.length} photo{files.length > 1 ? 's' : ''} ready · JPG, PNG, WEBP, or GIF up to 5 MB each</span>}
+            <input id="booking-reference-photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={handlePhotoSelection} className="min-h-12 w-full rounded-xl border border-teal/20 p-2 text-xs file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-teal/10 file:px-3 file:font-semibold file:text-teal" disabled={submitting} {...errorProps('files')} />
+            {referencePhotos.length > 0 && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-teal">
+              <span aria-live="polite">{referencePhotos.length} of 6 photos ready · {(referencePhotos.reduce((total, photo) => total + photo.file.size, 0) / (1024 * 1024)).toFixed(2)} MB total · JPG, PNG, WEBP, or GIF up to 5 MB each</span>
+              <button type="button" onClick={removeAllPhotos} disabled={submitting} className="min-h-11 rounded-lg border border-coral/30 px-3 font-semibold text-coral hover:bg-coral/5">Remove all</button>
+            </div>}
+            {referencePhotos.length > 0 && <ul aria-label="Selected reference photos" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {referencePhotos.map((photo) => <li key={photo.preview} className="overflow-hidden rounded-xl border border-teal/15 bg-white">
+                <Image src={photo.preview} alt={`Preview of ${photo.file.name}`} width={180} height={120} unoptimized className="h-24 w-full object-cover" />
+                <div className="p-2">
+                  <p className="truncate text-[11px] font-medium" title={photo.file.name}>{photo.file.name}</p>
+                  <p className="mt-0.5 text-[10px] text-text-secondary">{(photo.file.size / (1024 * 1024)).toFixed(2)} MB</p>
+                  <button type="button" onClick={() => removePhoto(photo)} disabled={submitting} aria-label={`Remove ${photo.file.name}`} className="mt-1 min-h-11 w-full rounded-lg border border-coral/30 px-2 text-xs font-semibold text-coral hover:bg-coral/5">Remove</button>
+                </div>
+              </li>)}
+            </ul>}
             {fieldError('files')}
           </div>
         </>}

@@ -26,6 +26,8 @@ interface PaymentItem {
   id: string
   amount: number
   method: string
+  kind?: 'BOOKING' | 'CANCELLATION_FEE'
+  proofImageUrl?: string | null
   referenceNumber: string
   status: 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'REJECTED'
   rejectionReason?: string | null
@@ -66,10 +68,17 @@ export default function OwnerPaymentsPage() {
   const fetchPayments = useCallback(async () => {
     try {
       const res = await fetch(`/api/payments?status=${filterStatus}`)
-      const data = await res.json()
-      setPayments(data.payments || [])
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        setPayments([])
+        toast(data?.error || 'Could not load payments. Please try again.', 'error')
+        return
+      }
+      setPayments(data?.payments || [])
     } catch (err) {
       console.error(err)
+      setPayments([])
+      toast('Could not load payments. Check your connection.', 'error')
     } finally {
       setLoading(false)
     }
@@ -249,6 +258,10 @@ export default function OwnerPaymentsPage() {
                     <span className="text-xs px-2.5 py-1 rounded-lg bg-teal/10 text-teal font-semibold">
                       {p.method}
                     </span>
+
+                    <span className={`text-xs px-2.5 py-1 rounded-lg font-semibold ${p.kind === 'CANCELLATION_FEE' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-charcoal'}`}>
+                      {p.kind === 'CANCELLATION_FEE' ? 'Cancellation Fee' : 'Booking Payment'}
+                    </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-2 gap-x-4 text-xs text-text-secondary">
@@ -282,6 +295,22 @@ export default function OwnerPaymentsPage() {
                     </a>
                   </div>
 
+                  {p.proofImageUrl ? (
+                    <a
+                      href={p.proofImageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 self-start rounded-xl border border-teal/20 bg-teal/5 px-3 py-2 text-xs font-semibold text-teal hover:bg-teal/10"
+                    >
+                      <Shield className="w-3.5 h-3.5" />
+                      View uploaded proof
+                    </a>
+                  ) : (
+                    <p className="text-xs text-text-secondary">
+                      {p.method === 'CASH_ON_VISIT' ? 'Cash on visit — no proof image required.' : 'No proof image was uploaded with this payment.'}
+                    </p>
+                  )}
+
                   {p.rejectionReason && (
                     <p className="text-xs text-red-600 font-medium bg-red-50 p-2.5 rounded-xl border border-red-200">
                       Rejection Note: {p.rejectionReason}
@@ -292,9 +321,13 @@ export default function OwnerPaymentsPage() {
                 {/* Right: Actions */}
                 <div className="flex flex-col sm:flex-row lg:flex-col items-start lg:items-end justify-between gap-4 shrink-0 w-full lg:w-auto border-t lg:border-t-0 pt-4 lg:pt-0">
                   <div className="text-left lg:text-right text-xs text-text-secondary">
-                    <p>Booking Balance:</p>
+                    <p>{p.kind === 'CANCELLATION_FEE' ? 'Cancellation fee submitted:' : 'Booking Balance:'}</p>
                     <p className="font-semibold text-charcoal">
-                      ₱{(p.booking.remainingBalance || 0).toLocaleString()} remaining
+                      {p.kind === 'CANCELLATION_FEE'
+                        ? `₱${p.amount.toLocaleString()} (separate from booking balance)`
+                        : p.booking.remainingBalance == null
+                          ? 'Awaiting quote'
+                          : `₱${p.booking.remainingBalance.toLocaleString()} remaining`}
                     </p>
                   </div>
 

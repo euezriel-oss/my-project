@@ -1,0 +1,27 @@
+# Vendored skill assets — not application source
+data/skills/
+skills/
+.agents/skills/
+.adal/
+.aider-desk/
+.augme/
+
+# Generated / build outputs
+.next/
+out/
+dist/
+build/
+
+# Visual audit artifacts
+screenshots/
+visual-audit.json
+
+# Prisma
+prisma/migrations/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

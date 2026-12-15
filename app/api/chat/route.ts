@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth } from '@/lib/session'
 import { jsonError, serverError } from '@/lib/api'
+import { normalizePhone } from '@/lib/phone'
 
 export async function GET() {
   try {
@@ -28,7 +29,12 @@ export async function POST(request: Request) {
   try {
     const user = await requireAuth()
     if (user.role === 'SUB_ADMIN') return jsonError('Sub admins cannot access chat', 403)
-    const { bookingId, clientId } = await request.json()
+    const { bookingId, clientId, phone } = await request.json()
+    // Contact inquiries carry a structured phone alongside the free-text message;
+    // reject malformed numbers instead of saving them into the chat record.
+    if (typeof phone === 'string' && phone.trim() && !normalizePhone(phone)) {
+      return jsonError('Enter a valid international phone number', 400)
+    }
     let threadClientId = user.id
     if (user.role === 'MASTER_ADMIN') {
       if (!clientId && !bookingId) return jsonError('A client or booking is required', 400)

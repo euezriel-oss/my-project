@@ -51,6 +51,7 @@ model EventPackage {
   baseGuestCount Int       @default(100)
   inclusions     String
   photoUrl       String?
+  photoAlt       String?
   isActive       Boolean   @default(true)
   isPlaceholder  Boolean   @default(false)
   createdAt      DateTime  @default(now())
@@ -90,6 +91,11 @@ model Booking {
   eventType          String
   eventDate          String
   venue              String
+  venueType          String?
+  venueId            String?
+  venueIsCustom      Boolean      @default(false)
+  occasionCategory   String?
+  eventTypeIsCustom  Boolean      @default(false)
   expectedGuestCount Int
   preferredTheme     String?
   budget             Float?
@@ -116,6 +122,7 @@ model Booking {
 
   client   User   @relation(fields: [clientId], references: [id], onDelete: Cascade)
   package  EventPackage? @relation(fields: [packageId], references: [id])
+  listedVenue Venue? @relation(fields: [venueId], references: [id])
   addOns   BookingAddOn[]
   payments Payment[]
   receipts Receipt[]
@@ -445,6 +452,21 @@ model Setting {
   @@index([key])
 }
 
+model Venue {
+  id        String    @id @default(cuid())
+  name      String
+  type      String
+  address   String?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  bookings Booking[]
+
+  @@unique([name, type])
+  @@index([type, isActive])
+}
+
 model EmailOutbox {
   id        String      @id @default(cuid())
   to        String
@@ -458,6 +480,22 @@ model EmailOutbox {
 
   @@index([status])
   @@index([createdAt])
+}
+
+model GalleryImage {
+  id          String   @id @default(cuid())
+  file        String   @unique
+  title       String
+  category    String
+  description String?
+  alt         String
+  orientation String   @default("landscape")
+  sortOrder   Int      @default(0)
+  isVisible   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isVisible, sortOrder])
 }
 
 enum EmailStatus {

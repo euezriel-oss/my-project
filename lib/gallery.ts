@@ -13,6 +13,15 @@ export interface GalleryImage {
   orientation: 'landscape' | 'portrait'
 }
 
+/**
+ * Seeded photos live in public/images/gallery; owner uploads are generated
+ * filenames (gallery-<timestamp>-<hash>) served by the API route. That keeps
+ * uploaded images working under `next start`, where public/ is built once.
+ */
+export function galleryImageSrc(file: string): string {
+  return file.startsWith('gallery-') ? `/api/files/gallery/${file}` : `/images/gallery/${file}`
+}
+
 export const galleryImages: GalleryImage[] = [
   {
     id: '541623840',

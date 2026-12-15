@@ -70,8 +70,10 @@ export function formRequest(path: string, form: FormData, method = 'POST') {
   return new NextRequest(`http://eventguru.test${path}`, { method, body: form })
 }
 
-export function routeParams(id: string) {
-  return { params: Promise.resolve({ id }) }
+export function routeParams(id: string): { params: Promise<{ id: string }> }
+export function routeParams<K extends string>(id: string, key: K): { params: Promise<{ [P in K]: string }> }
+export function routeParams(id: string, key = 'id') {
+  return { params: Promise.resolve({ [key]: id }) }
 }
 
 export function futureDate(daysAhead = 60) {

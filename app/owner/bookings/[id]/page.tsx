@@ -33,6 +33,9 @@ interface BookingDetail {
   eventType: string
   eventDate: string
   venue: string
+  venueType?: string | null
+  venueId?: string | null
+  venueIsCustom?: boolean
   expectedGuestCount: number
   preferredTheme?: string | null
   budget?: number | null
@@ -96,9 +99,11 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
   const { toast } = useFeedback()
   const [booking, setBooking] = useState<BookingDetail | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [actionLoading, setActionLoading] = useState(false)
+  const [addingVenue, setAddingVenue] = useState(false)
 
   // Edit form state
   const [editEventDate, setEditEventDate] = useState('')
@@ -109,13 +114,14 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
   const [editTotalPrice, setEditTotalPrice] = useState<string>('')
 
   const fetchBooking = useCallback(async () => {
+    setLoadError('')
     try {
       const res = await fetch(`/api/bookings/${resolvedParams.id}`)
+      const data = await res.json().catch(() => null)
       if (!res.ok) {
-        throw new Error('Failed to load')
+        throw new Error(data?.error || 'Failed to load booking')
       }
-      const data = await res.json()
-      setBooking(data.booking)
+      setBooking(data?.booking || null)
 
       if (data.booking) {
         setEditEventDate(data.booking.eventDate)
@@ -127,6 +133,8 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
       }
     } catch (err) {
       console.error(err)
+      setBooking(null)
+      setLoadError(err instanceof Error ? err.message : 'Failed to load booking')
     } finally {
       setLoading(false)
     }
@@ -152,6 +160,26 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
       toast('Error approving booking.', 'error')
     } finally {
       setActionLoading(false)
+    }
+  }
+
+  const handleAddVenue = async () => {
+    if (!booking?.venueIsCustom || !booking.venueType) return
+    setAddingVenue(true)
+    try {
+      const res = await fetch('/api/venues', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: booking.venue, type: booking.venueType, bookingId: booking.id }),
+      })
+      const data: { error?: string } = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Could not add this venue.')
+      toast('Venue added to the shared list.')
+      await fetchBooking()
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Could not add this venue.', 'error')
+    } finally {
+      setAddingVenue(false)
     }
   }
 
@@ -204,10 +232,19 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
   if (loading || !booking) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-teal/20" />
-          <p className="mt-4 text-charcoal/60">Loading booking file...</p>
-        </div>
+        {loading ? (
+          <div className="animate-pulse text-center">
+            <div className="w-16 h-16 mx-auto rounded-full bg-teal/20" />
+            <p className="mt-4 text-charcoal/60">Loading booking file...</p>
+          </div>
+        ) : (
+          <div className="text-center max-w-md space-y-4 px-4">
+            <p className="text-sm text-text-secondary">{loadError || 'Booking not found.'}</p>
+            <Link href="/owner/bookings" className="inline-flex rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white">
+              Back to bookings
+            </Link>
+          </div>
+        )}
       </div>
     )
   }
@@ -431,6 +468,13 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
                       <MapPin className="w-3.5 h-3.5 text-teal" /> Venue
                     </span>
                     <p className="font-semibold text-charcoal">{booking.venue}</p>
+                    {booking.venueType && <p className="text-xs text-text-secondary">{booking.venueType}</p>}
+                    {booking.venueIsCustom && <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                      <p className="text-xs font-medium text-amber-900">Typed by client, not in the list</p>
+                      <button type="button" onClick={handleAddVenue} disabled={addingVenue || !booking.venueType} className="mt-2 min-h-11 rounded-lg bg-teal px-3 text-xs font-semibold text-white hover:bg-teal/90 disabled:opacity-50">
+                        {addingVenue ? 'Adding venue…' : 'Add to venue list'}
+                      </button>
+                    </div>}
                   </div>
 
                   <div className="p-4 rounded-xl bg-background border border-teal/10 space-y-1">

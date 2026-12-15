@@ -17,10 +17,10 @@ type PaymentMethod = typeof PAYMENT_METHODS[number]['key']
 
 interface Booking {
   id: string
-  totalPrice: number
+  totalPrice: number | null
   amountPaid: number
-  remainingBalance: number
-  package: { name: string }
+  remainingBalance: number | null
+  package: { name: string } | null
   eventType: string
 }
 
@@ -29,6 +29,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
   const router = useRouter()
   const [booking, setBooking] = useState<Booking | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   // Payment Form State
   const [amount, setAmount] = useState<string>('')
@@ -40,12 +41,18 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
   const [success, setSuccess] = useState(false)
 
   useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    setLoadError('')
     fetch('/api/bookings')
-      .then((res) => res.json())
-      .then((data) => {
-        const found = (data.bookings as Booking[] | undefined)?.find((b) => b.id === resolvedParams.bookingId)
-        if (found) {
-          setBooking(found)
+      .then(async (res) => {
+        const data = await res.json().catch(() => null)
+        if (!res.ok) throw new Error(data?.error || 'Could not load your bookings')
+        const found = (data?.bookings as Booking[] | undefined)?.find((b) => b.id === resolvedParams.bookingId)
+        if (!found) throw new Error('Booking not found. It may have been removed or belong to another account.')
+        if (cancelled) return
+        setBooking(found)
+        if (found.totalPrice != null && found.remainingBalance != null) {
           // Default amount to 30% downpayment or remaining balance
           const downPayment = percentageOf(found.totalPrice, 30)
           const defaultAmt = found.amountPaid === 0
@@ -54,10 +61,16 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
           setAmount(roundMoney(defaultAmt).toString())
         }
       })
-      .finally(() => setLoading(false))
+      .catch((err) => {
+        if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Could not load payment details')
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => { cancelled = true }
   }, [resolvedParams.bookingId])
 
-  if (loading || !booking) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="animate-pulse text-center">
@@ -68,18 +81,40 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
     )
   }
 
+  if (loadError || !booking) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center max-w-md space-y-4">
+          <AlertCircle className="w-10 h-10 mx-auto text-coral" />
+          <h1 className="font-serif text-2xl font-bold text-charcoal">Payment details unavailable</h1>
+          <p className="text-sm text-text-secondary">{loadError || 'Booking not found.'}</p>
+          <Link href="/client/bookings" className="inline-flex items-center rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white">
+            Back to my bookings
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const quotePending = booking.totalPrice == null || booking.remainingBalance == null
+  const packageName = booking.package?.name || 'Custom Event'
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
 
     const numAmount = roundMoney(Number(amount))
+    if (quotePending) {
+      setError('Your event quote is not final yet. Please wait for Mr. E to set the price.')
+      return
+    }
     if (!Number.isFinite(numAmount) || numAmount <= 0) {
       setError('Please enter a valid amount')
       return
     }
 
-    if (moneyExceeds(numAmount, booking.remainingBalance)) {
-      setError(`Amount cannot exceed remaining balance of ₱${booking.remainingBalance.toLocaleString()}`)
+    if (moneyExceeds(numAmount, booking.remainingBalance ?? 0)) {
+      setError(`Amount cannot exceed remaining balance of ₱${(booking.remainingBalance ?? 0).toLocaleString()}`)
       return
     }
 
@@ -145,7 +180,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
               Submit Payment
             </h1>
             <p className="text-sm text-text-secondary mt-1">
-              For {booking.package.name} Package ({booking.eventType})
+              For {packageName} ({booking.eventType})
             </p>
           </div>
 
@@ -154,13 +189,13 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
             <div>
               <p className="text-xs text-ink-secondary">Remaining Balance</p>
               <p className="text-2xl font-serif font-bold text-teal">
-                ₱{booking.remainingBalance.toLocaleString()}
+                {quotePending ? 'Awaiting quote' : `₱${(booking.remainingBalance ?? 0).toLocaleString()}`}
               </p>
             </div>
             <div className="text-right">
               <p className="text-xs text-ink-secondary">Total Contract</p>
               <p className="font-semibold text-charcoal">
-                ₱{booking.totalPrice.toLocaleString()}
+                {quotePending ? 'Awaiting quote' : `₱${(booking.totalPrice ?? 0).toLocaleString()}`}
               </p>
             </div>
           </div>
@@ -180,7 +215,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
               </div>
             </div>
             <p className="text-[11px] text-ink-secondary pt-1">
-              For cash payments, visit the office at 715 B.S. Aquino Dr., Villamonte, Bacolod City.
+              For cash payments, arrange an office visit in Bacolod City through your chat with Mr. E.
             </p>
           </div>
 
@@ -234,7 +269,7 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
                 type="number"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                max={booking.remainingBalance}
+                max={booking.remainingBalance ?? undefined}
                 min={1}
                 className="w-full px-4 py-2.5 rounded-lg border border-teal/20 text-sm focus:outline-none focus:ring-2 focus:ring-teal"
                 placeholder="Enter amount"
@@ -273,11 +308,11 @@ export default function PaymentPage({ params }: { params: Promise<{ bookingId: s
 
             <button
               type="submit"
-              disabled={submitting || success}
+              disabled={submitting || success || quotePending}
               className="w-full py-3.5 rounded-xl bg-teal text-white font-semibold text-sm hover:bg-teal/90 disabled:opacity-50 transition-all shadow-soft flex items-center justify-center space-x-2"
             >
               {submitting && <Loader className="w-4 h-4 animate-spin" />}
-              <span>{submitting ? 'Submitting...' : 'Submit Payment for Verification'}</span>
+              <span>{quotePending ? 'Awaiting quote' : submitting ? 'Submitting...' : 'Submit Payment for Verification'}</span>
             </button>
           </form>
         </div>

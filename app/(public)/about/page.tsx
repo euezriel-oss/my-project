@@ -163,8 +163,8 @@ export default function AboutPage() {
             <div className="relative">
               <div className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-teal/20 bg-gray-100">
                 <EditorialImage
-                  src="/images/gallery/long-banquet-table-tall-florals-candelabra.jpg"
-                  alt="Long banquet table with tall floral centerpieces and crystal candelabra — reception styled by Mr. E"
+                  src="/images/mr-e.jpg"
+                  alt="Edson Lumajen Azuelo (Mr. E), founder of EVENTGURU, seated in front of an illuminated fountain"
                   fill
                   className="object-cover object-center"
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -231,8 +231,8 @@ export default function AboutPage() {
               </div>
               <h3 className="font-serif text-lg font-semibold text-charcoal">Location</h3>
               <p className="text-sm text-ink-secondary">
-                715 B.S. Aquino Dr., Brgy. Villamonte<br />
-                Bacolod City, Negros Occidental
+                Bacolod City, Negros Occidental<br />
+                Office visits by appointment
               </p>
             </div>
 

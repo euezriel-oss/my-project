@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { setSessionCookie } from '@/lib/session'
 import { checkRateLimit, clientIp } from '@/lib/rateLimit'
-import { normalizePhone } from '@/lib/phone'
+import { normalizePhone, phoneStorageCandidates } from '@/lib/phone'
 
 const registerSchema = z.object({
   email: z.string().trim().email('Enter a valid email address').max(254),
@@ -32,15 +32,14 @@ export async function POST(request: NextRequest) {
     const email = parsed.data.email.toLowerCase()
     const { password, firstName, lastName } = parsed.data
 
-    // 0977…, +63977…, and 63977… must all map to the same account.
     const phone = normalizePhone(parsed.data.phone)
     if (!phone) {
-      return NextResponse.json({ error: 'Enter a valid Philippine mobile number (e.g. 0977 186 2707)' }, { status: 400 })
+      return NextResponse.json({ error: 'Enter a valid international phone number' }, { status: 400 })
     }
 
     const [existingEmail, existingPhone] = await Promise.all([
       prisma.user.findUnique({ where: { email } }),
-      prisma.user.findUnique({ where: { phone } }),
+      prisma.user.findFirst({ where: { phone: { in: phoneStorageCandidates(phone) } } }),
     ])
     if (existingEmail) {
       return NextResponse.json({ error: 'Email is already registered' }, { status: 409 })
