@@ -6,6 +6,7 @@ import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { StatusTimeline } from '@/components/StatusTimeline'
 import { CancelBookingDialog } from '@/components/CancelBookingDialog'
+import { RatingCard } from '@/components/RatingCard'
 import { ArrowLeft, CreditCard, Calendar, MapPin, Users, Sparkles, History } from 'lucide-react'
 
 interface BookingDetail {
@@ -44,6 +45,18 @@ interface BookingDetail {
     createdAt: string
     rejectionReason?: string
   }>
+  rating?: {
+    id: string
+    score: number
+    comment?: string | null
+    adminReply?: string | null
+  } | null
+  ratings?: Array<{
+    id: string
+    score: number
+    comment?: string | null
+    adminReply?: string | null
+  }>
   changeLogs?: Array<{
     id: string
     fieldName: string
@@ -58,13 +71,21 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
   const resolvedParams = use(params)
   const [booking, setBooking] = useState<BookingDetail | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
 
   useEffect(() => {
     fetch('/api/bookings')
-      .then((res) => res.json())
-      .then((data) => {
-        const found = (data.bookings as BookingDetail[] | undefined)?.find((b) => b.id === resolvedParams.id)
-        setBooking(found || null)
+      .then(async (res) => {
+        const data = await res.json().catch(() => null)
+        if (!res.ok) throw new Error(data?.error || 'Failed to load booking')
+        const found = (data?.bookings as BookingDetail[] | undefined)?.find((b) => b.id === resolvedParams.id)
+        if (!found) throw new Error('Booking not found.')
+        setBooking(found)
+      })
+      .catch((err) => {
+        console.error(err)
+        setBooking(null)
+        setLoadError(err instanceof Error ? err.message : 'Failed to load booking')
       })
       .finally(() => setLoading(false))
   }, [resolvedParams.id])
@@ -72,10 +93,19 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
   if (loading || !booking) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-pulse text-center">
-          <div className="w-16 h-16 mx-auto rounded-full bg-teal/20" />
-          <p className="mt-4 text-charcoal/60">Loading booking details...</p>
-        </div>
+        {loading ? (
+          <div className="animate-pulse text-center">
+            <div className="w-16 h-16 mx-auto rounded-full bg-teal/20" />
+            <p className="mt-4 text-charcoal/60">Loading booking details...</p>
+          </div>
+        ) : (
+          <div className="text-center max-w-md space-y-4 px-4">
+            <p className="text-sm text-text-secondary">{loadError || 'Booking not found.'}</p>
+            <Link href="/client/bookings" className="inline-flex rounded-xl bg-teal px-5 py-2.5 text-sm font-semibold text-white">
+              Back to my bookings
+            </Link>
+          </div>
+        )}
       </div>
     )
   }
@@ -218,6 +248,15 @@ export default function BookingDetailPage({ params }: { params: Promise<{ id: st
 
           {/* Right Column: Financials & Payments */}
           <div className="space-y-6">
+            {/* Rating Card for Completed Bookings */}
+            {booking.status === 'COMPLETED' && (
+              <RatingCard
+                bookingId={booking.id}
+                existing={booking.ratings?.[0] || null}
+                onSaved={() => window.location.reload()}
+              />
+            )}
+
             <div className="bg-white rounded-2xl p-6 shadow-soft border border-teal/10 space-y-4">
               <h2 className="font-serif text-xl font-bold text-charcoal">
                 Financial Summary

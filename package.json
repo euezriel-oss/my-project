@@ -11,6 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:visual": "node scripts/visual-check.mjs",
+    "test:e2e": "node scripts/e2e-booking-flow.mjs",
+    "test:smoke": "node scripts/smoke-site.mjs",
     "postinstall": "prisma generate",
     "seed": "tsx prisma/seed.ts",
     "prepare-images": "tsx scripts/prepare-images.ts",

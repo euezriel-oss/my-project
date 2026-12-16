@@ -17,6 +17,7 @@ import {
   Save,
   X,
   Check,
+  CheckCircle2,
   Clock,
   History,
   AlertCircle,
@@ -163,6 +164,25 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
     }
   }
 
+  const handleComplete = async () => {
+    if (!booking) return
+    setActionLoading(true)
+    try {
+      const res = await fetch(`/api/bookings/${booking.id}/complete`, { method: 'POST' })
+      if (res.ok) {
+        toast('Event marked as completed.')
+        await fetchBooking()
+      } else {
+        const data: { error?: string } | null = await res.json().catch(() => null)
+        toast(data?.error || 'Failed to mark event as completed.', 'error')
+      }
+    } catch {
+      toast('Error completing booking.', 'error')
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
   const handleAddVenue = async () => {
     if (!booking?.venueIsCustom || !booking.venueType) return
     setAddingVenue(true)
@@ -282,6 +302,17 @@ export default function OwnerBookingDetailPage({ params }: { params: Promise<{ i
               >
                 <Check className="w-3.5 h-3.5" />
                 <span>Approve Booking</span>
+              </button>
+            )}
+
+            {booking.status === 'APPROVED' && (
+              <button
+                onClick={handleComplete}
+                disabled={actionLoading}
+                className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center space-x-1.5 transition-all shadow-soft disabled:opacity-50"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Mark Event Complete</span>
               </button>
             )}
           </div>

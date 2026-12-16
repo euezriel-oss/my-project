@@ -18,7 +18,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     if (isPublic !== undefined) data.isPublic = Boolean(isPublic)
     const rating = await prisma.$transaction(async (tx) => {
-      const updated = await tx.rating.update({ where: { id }, data })
+      // Same relations as GET /api/ratings: the owner UI replaces its list item
+      // with this payload, so a bare row would crash the render on client.firstName.
+      const updated = await tx.rating.update({
+        where: { id },
+        data,
+        include: {
+          client: { select: { firstName: true, lastName: true } },
+          booking: { select: { id: true, eventDate: true, eventType: true, package: { select: { name: true } } } },
+        },
+      })
       if (data.adminReply && data.adminReply !== existing.adminReply) {
         await tx.notification.create({
           data: {

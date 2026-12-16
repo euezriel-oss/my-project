@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getSession } from '@/lib/session'
 import { privateUploadPath } from '@/lib/uploads'
 import fs from 'fs/promises'
 import path from 'path'
@@ -31,6 +32,13 @@ export async function GET(
 
     const image = await prisma.galleryImage.findUnique({ where: { file: name } })
     if (!image) return new NextResponse('Not found', { status: 404 })
+
+    // Hiding an image must hide its bytes too, not just its gallery listing:
+    // filenames are guessable from previously public URLs.
+    if (!image.isVisible) {
+      const user = await getSession()
+      if (user?.role !== 'MASTER_ADMIN') return new NextResponse('Not found', { status: 404 })
+    }
 
     const candidates = [
       path.join(process.cwd(), 'public', 'images', 'gallery', name),

@@ -33,8 +33,15 @@ export function resetRateLimit(...keys: string[]) {
 }
 
 export function clientIp(request: Request): string {
+  // X-Forwarded-For entries before the last one are supplied by the caller and
+  // can be rotated to dodge IP rate limits. The closest reverse proxy appends
+  // the final entry, so key on that. Deploy behind a proxy that appends the
+  // real client address instead of replacing the header.
   const forwarded = request.headers.get('x-forwarded-for')
-  if (forwarded) return forwarded.split(',')[0].trim() || 'unknown'
+  if (forwarded) {
+    const hops = forwarded.split(',').map((hop) => hop.trim()).filter(Boolean)
+    if (hops.length > 0) return hops[hops.length - 1]
+  }
   return request.headers.get('x-real-ip') || 'local'
 }
 

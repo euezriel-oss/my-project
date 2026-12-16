@@ -30,6 +30,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       if (String(body.temporaryPassword).length < 8) return jsonError('Temporary password must be at least 8 characters', 400)
       data.passwordHash = await bcrypt.hash(String(body.temporaryPassword), 12)
       data.mustChangePassword = true
+      // Revoke every session issued before the reset, same as a user-initiated
+      // password change. getSession compares the cookie's tokenVersion to this.
+      data.tokenVersion = { increment: 1 }
     }
     try {
       const subAdmin = await prisma.user.update({

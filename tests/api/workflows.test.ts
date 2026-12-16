@@ -11,6 +11,7 @@ import { POST as confirmPayment } from '@/app/api/payments/[id]/confirm/route'
 import { GET as listReceipts } from '@/app/api/receipts/route'
 import { POST as confirmDetails } from '@/app/api/chat/[id]/confirm/route'
 import { POST as submitRating } from '@/app/api/ratings/route'
+import { PATCH as replyToRating } from '@/app/api/ratings/[id]/route'
 import { privateUploadPath } from '@/lib/uploads'
 import { actAs, createBooking, createPackage, createUser, formRequest, futureDate, prisma, request, resetDatabase, routeParams } from '../api-helpers'
 
@@ -107,6 +108,19 @@ describe('package booking workflow', () => {
     const { receipts } = await receiptsResponse.json()
     expect(receipts).toHaveLength(1)
     expect(receipts[0].amount).toBe(4000)
+
+    actAs(owner)
+    const ratingId = (await ratingResponse.json()).rating.id as string
+    const replyResponse = await replyToRating(
+      request(`/api/ratings/${ratingId}`, 'PATCH', { adminReply: 'Thank you!' }),
+      routeParams(ratingId),
+    )
+    expect(replyResponse.status).toBe(200)
+    const repliedRating = (await replyResponse.json()).rating
+    // RatingsManager swaps this object straight into the list it renders, so the
+    // reply payload must carry the same relations as GET /api/ratings.
+    expect(repliedRating.client.firstName).toBeTruthy()
+    expect(repliedRating.booking.id).toBe(booking.id)
   })
 })
 

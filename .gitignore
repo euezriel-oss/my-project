@@ -42,8 +42,10 @@ dev.db.backup*
 
 # visual + design artifacts
 /screenshots
+/screenshots-e2e
 /.impeccable/mocks
 /.eventguru-landing-visual-uploads
+/.eventguru-e2e-uploads-*
 
 # uploads
 /public/uploads
