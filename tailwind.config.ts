@@ -9,7 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Base surfaces
+        // Base surfaces — warm-paper-walnut palette
         background: 'var(--color-background)',
         surface: 'var(--color-surface)',
         paper: 'var(--color-paper)',
@@ -26,49 +26,26 @@ const config: Config = {
         // Border / rule tones
         border: 'var(--color-border)',
         rule: 'var(--color-rule)',
-        'green-border': 'var(--color-green-border)',
-        'green-copy': 'var(--color-green-copy)',
 
-        // Brand register (text-safe on light surfaces)
+        // Brand register — walnut accent
         brand: {
-          cyan: {
-            DEFAULT: 'var(--color-brand-cyan)',
-            hover: 'var(--color-brand-cyan-hover)',
-            vivid: 'var(--color-brand-cyan-vivid)',
-            tint: 'var(--color-brand-cyan-tint)',
-          },
-          red: {
-            DEFAULT: 'var(--color-brand-red)',
-            vivid: 'var(--color-brand-red-vivid)',
-            tint: 'var(--color-brand-red-tint)',
-          },
-          green: {
-            DEFAULT: 'var(--color-brand-green)',
-            vivid: 'var(--color-brand-green-vivid)',
-            tint: 'var(--color-brand-green-tint)',
+          accent: {
+            DEFAULT: 'var(--color-brand-accent)',
+            hover: 'var(--color-brand-accent-hover)',
+            tint: 'var(--color-brand-accent-tint)',
+            ink: 'var(--color-brand-accent-ink)',
           },
         },
 
-        // Legacy palette (mapped to new tokens so existing classes keep working)
-        teal: {
-          50: 'var(--color-brand-cyan-tint)',
-          light: 'var(--color-brand-cyan-tint)',
-          DEFAULT: 'var(--color-brand-cyan)',
+        // Inverse (dark-band) surfaces
+        inv: {
+          bg: 'var(--color-inv-bg)',
+          surface: 'var(--color-inv-surface)',
+          ink: 'var(--color-inv-ink)',
+          muted: 'var(--color-inv-muted)',
         },
-        sage: {
-          50: 'var(--color-brand-green-tint)',
-          light: 'var(--color-brand-green-tint)',
-          DEFAULT: 'var(--color-brand-green)',
-        },
-        coral: {
-          50: 'var(--color-brand-red-tint)',
-          DEFAULT: 'var(--color-brand-red)',
-        },
-        charcoal: 'var(--color-ink)',
-        'text-secondary': 'var(--color-ink-secondary)',
-        // Only the light shades are overridden; 300–900 stay Tailwind defaults
-        // for muted body text. Without these, gray-50/100/200 are cool gray on
-        // warm paper, and from-teal-50/to-sage-50 generate no CSS at all.
+
+        // Warm gray shades
         gray: {
           50: 'var(--color-background)',
           100: 'var(--color-paper-shade)',
@@ -76,11 +53,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        display: ['var(--font-display)', 'serif'],
-        sans: ['var(--font-sans)', 'sans-serif'],
-        // Back-compat aliases (Phase 0 had --font-cormorant/--font-nunito both = Arial)
-        cormorant: ['var(--font-display)', 'serif'],
-        nunito: ['var(--font-sans)', 'sans-serif'],
+        display: ['var(--font-rethink)', 'sans-serif'],
+        sans: ['var(--font-rethink)', 'sans-serif'],
       },
       borderRadius: {
         utility: 'var(--radius-utility)',

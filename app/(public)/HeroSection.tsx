@@ -21,7 +21,6 @@ export function HeroSection() {
     const media = reducedMotionMediaQuery()
     if (!media) return
     const handleChange = () => {
-      // An explicit Pause/Play choice wins; otherwise follow the OS setting live.
       setPaused(readStoredMotionPaused() ?? media.matches)
     }
     media.addEventListener('change', handleChange)
@@ -37,8 +36,8 @@ export function HeroSection() {
   }
 
   return (
-    <section className={`eg-hero${paused ? ' eg-hero--paused' : ''}`} aria-labelledby="landing-title">
-      {/* Full-bleed photographic background */}
+    <section className={`eg-hero eg-hero--split${paused ? ' eg-hero--paused' : ''}`} aria-labelledby="landing-title">
+      {/* Full-bleed photographic background on the right */}
       <div className="eg-hero-photo" aria-hidden="true">
         <EditorialImage
           src="/images/gallery/long-banquet-table-tall-florals-candelabra.jpg"
@@ -49,12 +48,6 @@ export function HeroSection() {
           sizes="100vw"
           style={{ objectFit: 'cover', objectPosition: 'center' }}
         />
-        <div className="eg-hero-photo-overlay" />
-      </div>
-
-      {/* One quiet accent over the dark photo; the full tricolor stays in the wordmark. */}
-      <div className="eg-hero-glows" aria-hidden="true">
-        <span className="eg-glow eg-glow--accent" />
       </div>
 
       <button
@@ -70,16 +63,16 @@ export function HeroSection() {
 
       <div className="eg-hero-content">
         <h1 id="landing-title" className="eg-hero-title">
-          <Wordmark size="lg" animate tone="vivid" />
+          <Wordmark size="lg" animate />
         </h1>
         <p className="eg-hero-copy">
           Personally coordinated weddings and milestone events, beautifully styled by Mr. E in Bacolod City.
         </p>
         <div className="eg-hero-actions">
-          <Link href="/register" className="eg-button eg-button--primary">
+          <Link href="/register" className="eg-button eg-button--solid">
             Book your event <ArrowRight className="h-5 w-5" aria-hidden="true" />
           </Link>
-          <Link href="/packages" className="eg-button eg-button--light-secondary">
+          <Link href="/packages" className="eg-button eg-button--secondary">
             See packages
           </Link>
         </div>

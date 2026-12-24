@@ -47,7 +47,6 @@ export type NavbarUser = Omit<AppUser, 'id'> & { id?: string }
 
 export function Navbar({ user: userProp, variant = 'default' }: { user?: NavbarUser | null; variant?: 'default' | 'portal' }) {
   const portalUser = useOptionalPortalUser()
-  // Explicit prop wins; otherwise fall back to the layout-provided session.
   const user = userProp === undefined ? portalUser : userProp
   const [mobileOpen, setMobileOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -96,8 +95,6 @@ export function Navbar({ user: userProp, variant = 'default' }: { user?: NavbarU
     return () => document.removeEventListener('keydown', closeWithKeyboard)
   }, [mobileOpen])
 
-  // Only inside the staff portal frame does the layout own the header.
-  // On public pages staff keep the normal navbar.
   const staffPortal = useStaffPortal()
   if (variant === 'default' && staffPortal) {
     return null
@@ -116,7 +113,7 @@ export function Navbar({ user: userProp, variant = 'default' }: { user?: NavbarU
         key={link.href}
         href={link.href}
         aria-current={active ? 'page' : undefined}
-        className={`${mobile ? 'flex min-h-11 w-full items-center px-3 py-2.5' : 'inline-flex min-h-11 items-center whitespace-nowrap px-2.5 py-2 text-sm'} rounded-xl font-medium transition-colors duration-200 ${active ? 'bg-[#E0FAFC] text-[#00798A]' : 'text-[#48484F] hover:bg-[#E0FAFC] hover:text-[#00798A]'}`}
+        className={`${mobile ? 'flex min-h-11 w-full items-center px-3 py-2.5' : 'inline-flex min-h-11 items-center whitespace-nowrap px-3 py-2.5 text-sm font-medium'} rounded-xl transition-colors duration-200 ${active ? 'bg-[#F0E6DA] text-[#7A4A2C]' : 'text-[#4A443C] hover:bg-[#F0E6DA] hover:text-[#7A4A2C]'}`}
       >
         {link.label}{link.label === 'Chat' && chatUnread > 0 && <span className="ml-1.5 rounded-full bg-[#C4001A] px-1.5 py-0.5 text-[10px] text-white" aria-label={`${chatUnread} unread chats`}>{chatUnread}</span>}
       </Link>
@@ -124,43 +121,41 @@ export function Navbar({ user: userProp, variant = 'default' }: { user?: NavbarU
   }
 
   return (
-    <header className={`eg-navbar ${variant === 'portal' ? 'shrink-0 border-b border-[#E2DED7]' : 'sticky top-0'} z-40 bg-[#FBF8F3] text-[#1B1B1F] print:hidden`}>
+    <header className={`eg-navbar ${variant === 'portal' ? 'shrink-0 border-b border-[#D9D0C4]' : 'sticky top-0'} z-40 bg-[#F7F3EC] text-[#2A2622] print:hidden`}>
       <div className={`mx-auto flex h-[80px] items-center gap-3 px-4 sm:px-6 lg:px-8 ${variant === 'portal' ? 'justify-end' : 'max-w-7xl justify-between'}`}>
         {variant === 'default' && <>
           <Link href={home} className="eg-navbar-brand flex min-h-11 shrink-0 items-center rounded-xl" aria-label="E.L.A. Wedding & Event Decors eventguru home">
             <Wordmark size="sm" aria-hidden="true" />
           </Link>
-          <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Main navigation">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
             {visible.map((link) => navLink(link))}
             {more.length > 0 && <div className="relative" ref={moreRef}>
               <button
                 ref={moreButtonRef}
                 type="button"
                 onClick={() => setMoreOpen(!moreOpen)}
-                className="flex min-h-11 items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium text-[#48484F] transition-colors duration-200 hover:bg-[#E0FAFC] hover:text-[#00798A]"
+                className="flex min-h-11 items-center gap-1 rounded-xl px-3 py-2.5 text-sm font-medium text-[#4A443C] transition-colors duration-200 hover:bg-[#F0E6DA] hover:text-[#7A4A2C]"
                 aria-expanded={moreOpen}
                 aria-controls="owner-more-menu"
               >
                 More <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${moreOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
-              {moreOpen && <div id="owner-more-menu" className="absolute right-0 top-12 grid w-52 gap-1 rounded-xl border border-[#E2DED7] bg-white p-2 shadow-2xl">{more.map((link) => navLink(link, true))}</div>}
+              {moreOpen && <div id="owner-more-menu" className="absolute right-0 top-12 grid w-52 gap-1 rounded-xl border border-[#D9D0C4] bg-[#FFFFFF] p-2 shadow-2xl">{more.map((link) => navLink(link, true))}</div>}
             </div>}
           </nav>
         </>}
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {user ? <>
             <span className="eg-notification"><NotificationBell role={user.role} notices={notices} unread={notificationUnread} setNotices={setNotices} setUnread={setNotificationUnread} refresh={refresh} /></span>
-            {/* Chat shortcut hides below sm: at 375px four 44px controls plus the
-              wordmark overflow the bar. Chat stays in the mobile menu. */}
-            {user.role !== 'SUB_ADMIN' && <Link href={`${user.role === 'CLIENT' ? '/client' : '/owner'}/chat`} className="relative hidden h-11 w-11 sm:flex items-center justify-center rounded-xl text-[#48484F] transition-colors duration-200 hover:bg-[#E0FAFC] hover:text-[#00798A]" aria-label="Chat"><MessageCircle className="h-5 w-5" aria-hidden="true" />{chatUnread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#F7031F]" aria-hidden="true" />}</Link>}
-            {profile && <Link href={profile} aria-label={`Profile: ${user.firstName}`} className={`${variant === 'portal' ? 'flex' : 'hidden sm:flex'} min-h-11 items-center gap-2 rounded-xl border border-[#E2DED7] bg-white px-3 py-2 text-xs font-semibold text-[#1B1B1F] transition-colors duration-200 hover:border-[#00798A]`} title={user.email}>{user.role === 'CLIENT' ? <User className="h-4 w-4 text-[#00798A]" aria-hidden="true" /> : <Shield className="h-4 w-4 text-[#00798A]" aria-hidden="true" />}<span className="max-w-20 truncate">{user.firstName}</span></Link>}
-            <button type="button" onClick={logout} className="flex h-11 w-11 items-center justify-center rounded-xl text-[#48484F] transition-colors duration-200 hover:bg-[#FDE6E9] hover:text-[#C4001A]" aria-label="Sign out"><LogOut className="h-5 w-5" aria-hidden="true" /></button>
-          </> : <div className="hidden items-center gap-2 sm:flex"><Link href="/login" className="inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-semibold text-[#1B1B1F] transition-colors duration-200 hover:bg-[#E0FAFC]">Log in</Link><Link href="/register" className="inline-flex min-h-11 items-center rounded-xl bg-[#00798A] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#006572]">Book now</Link></div>}
+            {user.role !== 'SUB_ADMIN' && <Link href={`${user.role === 'CLIENT' ? '/client' : '/owner'}/chat`} className="relative hidden h-11 w-11 sm:flex items-center justify-center rounded-xl text-[#4A443C] transition-colors duration-200 hover:bg-[#F0E6DA] hover:text-[#7A4A2C]" aria-label="Chat"><MessageCircle className="h-5 w-5" aria-hidden="true" />{chatUnread > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[#C4001A]" aria-hidden="true" />}</Link>}
+            {profile && <Link href={profile} aria-label={`Profile: ${user.firstName}`} className={`${variant === 'portal' ? 'flex' : 'hidden sm:flex'} min-h-11 items-center gap-2 rounded-xl border border-[#D9D0C4] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#2A2622] transition-colors duration-200 hover:border-[#7A4A2C]`} title={user.email}>{user.role === 'CLIENT' ? <User className="h-4 w-4 text-[#7A4A2C]" aria-hidden="true" /> : <Shield className="h-4 w-4 text-[#7A4A2C]" aria-hidden="true" />}<span className="max-w-20 truncate">{user.firstName}</span></Link>}
+            <button type="button" onClick={logout} className="flex h-11 w-11 items-center justify-center rounded-xl text-[#4A443C] transition-colors duration-200 hover:bg-[#FDE6E9] hover:text-[#C4001A]" aria-label="Sign out"><LogOut className="h-5 w-5" aria-hidden="true" /></button>
+          </> : <div className="hidden items-center gap-2 sm:flex"><Link href="/login" className="inline-flex min-h-11 items-center rounded-xl px-3 py-2 text-sm font-semibold text-[#2A2622] transition-colors duration-200 hover:bg-[#F0E6DA]">Log in</Link><Link href="/register" className="inline-flex min-h-11 items-center rounded-xl bg-[#7A4A2C] px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#5F3A22]">Book now</Link></div>}
           <button
             ref={mobileButtonRef}
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-11 w-11 items-center justify-center rounded-xl text-[#1B1B1F] transition-colors duration-200 hover:bg-[#E0FAFC] lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl text-[#2A2622] transition-colors duration-200 hover:bg-[#F0E6DA] lg:hidden"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation"
@@ -169,10 +164,10 @@ export function Navbar({ user: userProp, variant = 'default' }: { user?: NavbarU
           </button>
         </div>
       </div>
-      {mobileOpen && <nav id="mobile-navigation" className="eg-mobile-nav max-h-[calc(100vh-84px)] space-y-1 overflow-y-auto border-t border-[#E2DED7] bg-[#FBF8F3] px-4 py-4 shadow-2xl lg:hidden" aria-label="Mobile navigation">
+      {mobileOpen && <nav id="mobile-navigation" className="eg-mobile-nav max-h-[calc(100vh-84px)] space-y-1 overflow-y-auto border-t border-[#D9D0C4] bg-[#F7F3EC] px-4 py-4 shadow-2xl lg:hidden" aria-label="Mobile navigation">
         {links.map((link) => navLink(link, true))}
-        {!user && <div className="flex gap-2 pt-3"><Link href="/login" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[#00798A] px-4 py-3 text-center font-semibold text-[#00798A]">Log in</Link><Link href="/register" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-[#00798A] px-4 py-3 text-center font-semibold text-white">Book now</Link></div>}
-        {user && <p className="border-t border-[#E2DED7] px-3 pt-4 text-xs text-[#55555D]">Signed in as {user.firstName} {user.lastName} · {user.role.replace('_', ' ')}</p>}
+        {!user && <div className="flex gap-2 pt-3"><Link href="/login" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-[#7A4A2C] px-4 py-3 text-center font-semibold text-[#7A4A2C]">Log in</Link><Link href="/register" className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-[#7A4A2C] px-4 py-3 text-center font-semibold text-white">Book now</Link></div>}
+        {user && <p className="border-t border-[#D9D0C4] px-3 pt-4 text-xs text-[#665E55]">Signed in as {user.firstName} {user.lastName} · {user.role.replace('_', ' ')}</p>}
       </nav>}
       <div className="eg-tricolor-rule" aria-hidden="true" />
     </header>

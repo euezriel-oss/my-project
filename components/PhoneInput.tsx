@@ -67,7 +67,7 @@ export function PhoneInput({ id, label, onChange, defaultValue, required, disabl
 
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-2 block text-sm font-semibold">
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-[#2A2622]">
         {label}
         {required && <span aria-hidden="true"> *</span>}
       </label>
@@ -77,7 +77,7 @@ export function PhoneInput({ id, label, onChange, defaultValue, required, disabl
           value={countryCode}
           onChange={handleCountryChange}
           disabled={disabled}
-          className="min-h-12 max-w-[48%] shrink-0 rounded-lg border border-teal/20 bg-white px-2 py-3 text-charcoal outline-none transition-colors focus:border-teal focus:ring-2 focus:ring-teal/20"
+          className="min-h-12 max-w-[48%] shrink-0 rounded-[var(--radius-control)] border border-[#D9D0C4] bg-[#F7F3EC] px-2 py-3 text-[#2A2622] outline-none transition-colors focus:border-[#7A4A2C] focus:ring-2 focus:ring-[#7A4A2C]/20"
         >
           {phoneCountryOptions.map((option) => (
             <option key={option.code} value={option.code}>
@@ -91,7 +91,7 @@ export function PhoneInput({ id, label, onChange, defaultValue, required, disabl
           type="tel"
           value={national}
           onChange={handleNumberChange}
-          className="min-h-12 min-w-0 flex-1 rounded-lg border border-teal/20 bg-white px-4 py-3 text-charcoal outline-none transition-colors focus:border-teal focus:ring-2 focus:ring-teal/20"
+          className="min-h-12 min-w-0 flex-1 rounded-[var(--radius-control)] border border-[#D9D0C4] bg-[#F7F3EC] px-4 py-3 text-[#2A2622] outline-none transition-colors focus:border-[#7A4A2C] focus:ring-2 focus:ring-[#7A4A2C]/20"
           placeholder={country.dialCode === '63' ? '977 186 2707' : `+${country.dialCode.replace(/^>/, '')}`}
           autoComplete={autoComplete}
           inputMode="tel"
@@ -102,8 +102,8 @@ export function PhoneInput({ id, label, onChange, defaultValue, required, disabl
           aria-describedby={describedBy}
         />
       </div>
-      {helpText && <p id={helpId} className="mt-1.5 text-xs text-text-secondary">{helpText}</p>}
-      <p id={errorId} role={error || inlineError ? 'alert' : undefined} className="mt-1.5 text-sm text-coral">{error || inlineError}</p>
+      {helpText && <p id={helpId} className="mt-1.5 text-xs text-[#4A443C]">{helpText}</p>}
+      <p id={errorId} role={error || inlineError ? 'alert' : undefined} className="mt-1.5 text-sm text-[#7A4A2C]">{error || inlineError}</p>
     </div>
   )
 }

@@ -1,19 +1,12 @@
 import type { Metadata, Viewport } from 'next'
-import { Playfair_Display, Source_Sans_3 } from 'next/font/google'
+import { Rethink_Sans } from 'next/font/google'
 import './globals.css'
 
-const playfair = Playfair_Display({
+const rethink = Rethink_Sans({
   subsets: ['latin'],
-  variable: '--font-display',
+  variable: '--font-rethink',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
-})
-
-const sourceSans = Source_Sans_3({
-  subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '700'],
 })
 
 export const metadata: Metadata = {
@@ -22,7 +15,7 @@ export const metadata: Metadata = {
     default: 'eventguru | E.L.A. Wedding & Event Decors',
     template: '%s | eventguru',
   },
-  description: 'Wedding and event coordination and styling with Mr. E in Bacolod City.',
+  description: 'Personally coordinated weddings and milestone events in Bacolod City.',
   openGraph: {
     siteName: 'eventguru',
     locale: 'en_PH',
@@ -32,7 +25,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#FAF7F2',
+  themeColor: '#F7F3EC',
   colorScheme: 'light',
 }
 
@@ -42,8 +35,8 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${sourceSans.variable}`}>
-      <body className="bg-background text-[#1B1B1F]">
+    <html lang="en" className={rethink.variable} data-radius="soft">
+      <body className={`bg-[#F7F3EC] text-[#2A2622] font-sans antialiased`}>
         {children}
       </body>
     </html>

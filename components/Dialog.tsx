@@ -66,7 +66,7 @@ export function Dialog({ open, onClose, title, description, children, footer, in
   if (!open || typeof document === 'undefined') return null
 
   return createPortal(
-    <div className="dialog-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-ink/40 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeRef.current() }}>
+    <div className="dialog-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-[#2A2622]/30 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) closeRef.current() }}>
       <div
         ref={panelRef}
         role="dialog"
@@ -74,14 +74,22 @@ export function Dialog({ open, onClose, title, description, children, footer, in
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`dialog-panel max-h-[90dvh] w-full overflow-y-auto rounded-t-3xl border border-white/60 bg-white p-6 shadow-2xl outline-none sm:rounded-3xl sm:p-8 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+        className={`dialog-panel max-h-[90dvh] w-full overflow-y-auto rounded-[2rem] border border-[#D9D0C4] bg-[#F7F3EC] p-6 shadow-2xl outline-none sm:rounded-[2.5rem] sm:p-8 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+        style={{
+          '--transform-origin': 'center',
+        }}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id={titleId} className="font-serif text-2xl font-bold text-charcoal sm:text-3xl">{title}</h2>
-            {description && <div id={descriptionId} className="mt-2 text-sm leading-relaxed text-text-secondary">{description}</div>}
+            <h2 id={titleId} className="font-bold text-2xl sm:text-3xl text-[#2A2622]">{title}</h2>
+            {description && <div id={descriptionId} className="mt-2 text-sm leading-relaxed text-[#4A443C]">{description}</div>}
           </div>
-          <button type="button" onClick={() => closeRef.current()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:bg-background hover:text-charcoal" aria-label="Close dialog">
+          <button
+            type="button"
+            onClick={() => closeRef.current()}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#4A443C] transition-colors hover:bg-[#F0E6DA] hover:text-[#7A4A2C] active:scale-95"
+            aria-label="Close dialog"
+          >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>

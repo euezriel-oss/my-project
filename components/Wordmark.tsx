@@ -5,32 +5,26 @@ type Size = 'sm' | 'md' | 'lg'
 type WordmarkProps = Omit<HTMLAttributes<HTMLSpanElement>, 'children'> & {
   size?: Size
   animate?: boolean
-  /**
-   * light (default): deepened brand hues for light page surfaces (>=3:1).
-   * vivid: original bright hues, ONLY over naturally dark surfaces such as a
-   * darkened photograph — never inside a drawn black box.
-   */
-  tone?: 'light' | 'vivid'
 }
 
 const letterGroups = [
-  { letters: 'ev', light: '#00798A', vivid: '#02E8F7' },
-  { letters: 'e', light: '#C4001A', vivid: '#F7031F' },
-  { letters: 'nt', light: '#00798A', vivid: '#02E8F7' },
-  { letters: 'guru', light: '#007A45', vivid: '#03F585' },
+  { letters: 'ev', color: '#7A4A2C' },
+  { letters: 'e', color: '#7A4A2C' },
+  { letters: 'nt', color: '#7A4A2C' },
+  { letters: 'guru', color: '#7A4A2C' },
 ]
 
-function lettersFor(tone: 'light' | 'vivid') {
+function lettersFor() {
   return letterGroups.flatMap(({ letters: group, ...colors }) =>
-    Array.from(group, (letter) => ({ letter, color: colors[tone] })),
+    Array.from(group, (letter) => ({ letter, color: colors.color })),
   )
 }
 
 export const Wordmark = forwardRef<HTMLSpanElement, WordmarkProps>(
-  ({ size = 'md', animate = false, tone = 'light', className = '', ...props }, ref) => (
+  ({ size = 'md', animate = false, className = '', ...props }, ref) => (
     <span
       ref={ref}
-      className={`eg-wordmark eg-wordmark--${size}${animate ? ' eg-wordmark--animate' : ''}${tone === 'vivid' ? ' eg-wordmark--vivid' : ''}${className ? ` ${className}` : ''}`}
+      className={`eg-wordmark eg-wordmark--${size}${animate ? ' eg-wordmark--animate' : ''}${className ? ` ${className}` : ''}`}
       translate="no"
       {...props}
     >
@@ -40,7 +34,7 @@ export const Wordmark = forwardRef<HTMLSpanElement, WordmarkProps>(
       </span>
       {' '}
       <span className="eg-wordmark-letters" role="img" aria-label="eventguru">
-        {lettersFor(tone).map(({ letter, color }, index) => (
+        {lettersFor().map(({ letter, color }, index) => (
           <span
             key={`${letter}-${index}`}
             className="eg-wordmark-letter"

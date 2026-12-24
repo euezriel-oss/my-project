@@ -79,24 +79,24 @@ export function ContactInquiry({ user }: { user: AppUser | null }) {
     }
   }
 
-  const inputClass = 'w-full rounded-lg border border-teal/20 px-4 py-3 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-teal'
-  const labelClass = 'mb-1.5 block text-xs font-semibold text-charcoal'
+  const inputClass = 'w-full rounded-[var(--radius-control)] border border-[#D9D0C4] bg-[#F7F3EC] px-4 py-3 text-sm text-[#2A2622] outline-none transition-colors focus:border-[#7A4A2C] focus:ring-2 focus:ring-[#7A4A2C]/20'
+  const labelClass = 'mb-1.5 block text-xs font-semibold text-[#2A2622]'
 
   return (
-    <div className="rounded-2xl border border-teal/10 bg-white p-6 shadow-soft sm:p-8">
+    <div className="rounded-[2rem] border border-[#D9D0C4] bg-[#F7F3EC] p-6 sm:p-8">
       <div className="mb-8 space-y-4">
-        <h2 className="font-serif text-2xl font-bold text-charcoal sm:text-3xl">
+        <h2 className="font-bold text-xl sm:text-2xl tracking-tight text-[#2A2622]">
           Send Us a Message
         </h2>
-        <p className="leading-relaxed text-ink-secondary">
+        <p className="leading-relaxed text-[#4A443C]">
           Tell us about your event. Your message opens a private inquiry chat with Mr. E before you book.
         </p>
       </div>
 
       {error && (
-        <div className="mb-6 flex items-start space-x-3 rounded-xl border border-red-200 bg-red-50 p-4" role="alert">
-          <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-coral" />
-          <p className="text-sm font-medium text-coral">{error}</p>
+        <div className="mb-6 flex items-start space-x-3 rounded-[var(--radius-control)] border border-[#E6D0C4] bg-[#F5E9DF] p-4" role="alert">
+          <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#7A4A2C]" />
+          <p className="text-sm font-medium text-[#7A4A2C]">{error}</p>
         </div>
       )}
 
@@ -172,7 +172,7 @@ export function ContactInquiry({ user }: { user: AppUser | null }) {
               name="eventType"
               value={formData.eventType}
               onChange={handleChange}
-              className={`${inputClass} bg-white`}
+              className={`${inputClass} bg-[#F7F3EC]`}
             >
               <option value="">Select event type</option>
               <option value="civil">Civil Wedding</option>
@@ -229,14 +229,14 @@ export function ContactInquiry({ user }: { user: AppUser | null }) {
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center space-x-2 rounded-xl bg-teal py-3.5 text-sm font-semibold text-white shadow-soft transition-all hover:bg-teal/90 disabled:opacity-50"
+          className="flex w-full items-center justify-center space-x-2 rounded-[var(--radius-control)] bg-[#7A4A2C] py-3.5 text-sm font-semibold text-white shadow-soft transition-all hover:bg-[#5F3A22] disabled:opacity-50 active:scale-95"
         >
           {submitting && <Loader className="h-5 w-5 animate-spin" />}
           <span>{submitting ? 'Opening chat...' : 'Chat with Mr. E'}</span>
           <Send className="h-5 w-5" />
         </button>
 
-        <p className="text-center text-xs text-ink-secondary">
+        <p className="text-center text-xs text-[#4A443C]">
           {user ? 'Your inquiry will be saved in your private chat with Mr. E.' : 'You’ll be asked to log in before your inquiry is sent.'}
         </p>
       </form>

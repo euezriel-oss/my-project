@@ -4,43 +4,39 @@
 
 :root {
   /* Typography is provided by next/font in app/layout.tsx:
-     --font-display = Playfair Display (editorial serif), --font-sans = Source Sans 3. */
+     --font-rethink = Rethink Sans (both display and text). */
 
-  /* Base surfaces */
-  --color-background: #FAF7F2;
-  --color-surface: #FFFFFF;
-  --color-paper: #FBF8F3;
+  /* Warm-paper-walnut palette (dealt for wedding/event service trade) */
+  --color-background: #F7F3EC;
+  --color-surface: #EDE6DA;
+  --color-paper: #F7F3EC;
 
   /* Ink hierarchy */
-  --color-ink: #1B1B1F;
-  --color-ink-secondary: #48484F;
-  --color-ink-body: #3F3F46;
-  --color-ink-note: #34343B;
-  --color-ink-muted: #55555D;
+  --color-ink: #2A2622;
+  --color-ink-secondary: #4A443C;
+  --color-ink-body: #3A322A;
+  --color-ink-note: #332D26;
+  --color-ink-muted: #665E55;
 
-  /* Border / rule */
-  --color-border: #E2DED7;
-  --color-rule: #D9D4CC;
-  /* Warm equivalents of the light-gray placeholder/rule shades, so the old
-     gray-100/200 utilities sit on the same warm paper as everything else. */
+  /* Border / rule — warm neutrals only */
+  --color-border: #D9D0C4;
+  --color-rule: #CFC6BA;
   --color-paper-shade: #F0EBE3;
   --color-paper-deep: #E6E0D6;
-  --color-green-border: #B8DFC9;
-  --color-green-copy: #35483D;
 
-  /* Brand register (text-safe on light surfaces) */
-  --color-brand-cyan: #00798A;
-  --color-brand-cyan-hover: #006572;
-  --color-brand-cyan-vivid: #02E8F7;
-  --color-brand-cyan-tint: #E0FAFC;
-  --color-brand-red: #C4001A;
-  --color-brand-red-vivid: #F7031F;
-  --color-brand-red-tint: #FDE6E9;
-  --color-brand-green: #007A45;
-  --color-brand-green-vivid: #03F585;
-  --color-brand-green-tint: #E0FBEC;
+  /* Brand register — walnut accent, text-safe on light surfaces */
+  --color-brand-accent: #7A4A2C;
+  --color-brand-accent-hover: #5F3A22;
+  --color-brand-accent-tint: #F0E6DA;
+  --color-brand-accent-ink: #FFFFFF;
 
-  /* Radii */
+  /* Inverse (dark-band) surface */
+  --color-inv-bg: #2A2622;
+  --color-inv-surface: #36322E;
+  --color-inv-ink: #F7F3EC;
+  --color-inv-muted: #A29E98;
+
+  /* Radii — soft per deal */
   --radius-utility: 8px;
   --radius-control: 12px;
   --radius-icon: 14px;
@@ -48,9 +44,9 @@
   --radius-cta: 24px;
   --radius-pill: 9999px;
 
-  /* Shadows (soft, warm-neutral) */
-  --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-soft-hover: 0 4px 16px rgba(0, 0, 0, 0.1);
+  /* Shadows — soft, warm-neutral */
+  --shadow-soft: 0 2px 8px rgba(42, 38, 34, 0.06);
+  --shadow-soft-hover: 0 4px 16px rgba(42, 38, 34, 0.10);
 
   /* Motion tokens */
   --duration-fast: 150ms;
@@ -59,19 +55,14 @@
   --ease-out-strong: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* Legacy aliases (kept so existing CSS keeps working) */
+  /* Legacy aliases kept for existing CSS compatibility */
   --eg-ink: var(--color-ink);
   --eg-paper: var(--color-paper);
-  --eg-white: #FDFDFD;
-  --eg-cyan: var(--color-brand-cyan-vivid);
-  --eg-red: var(--color-brand-red-vivid);
-  --eg-green: var(--color-brand-green-vivid);
-  --eg-cyan-tint: var(--color-brand-cyan-tint);
-  --eg-red-tint: var(--color-brand-red-tint);
-  --eg-green-tint: var(--color-brand-green-tint);
-  --eg-teal: var(--color-brand-cyan);
-  --eg-text-red: var(--color-brand-red);
-  --eg-text-green: var(--color-brand-green);
+  --eg-white: #FFFFFF;
+  --eg-teal: var(--color-brand-accent);
+  --eg-text-red: #C4001A;
+  --eg-text-green: #007A45;
+  --eg-cyan-tint: var(--color-brand-accent-tint);
 }
 
 * {
@@ -79,20 +70,24 @@
 }
 
 body {
-  @apply bg-background;
-  font-family: var(--font-sans);
-  color: var(--eg-ink);
+  @apply bg-[#F7F3EC];
+  font-family: var(--font-rethink);
+  color: var(--color-ink);
+  font-size: 17px;
+  line-height: 1.6;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-rethink);
+  font-weight: 400;
+  letter-spacing: -0.025em;
   text-wrap: balance;
+  color: var(--color-ink);
 }
 
-/* A visible, consistent keyboard focus ring. */
+/* A visible, consistent keyboard focus ring using the walnut accent. */
 :focus-visible {
-  outline: 2px solid var(--eg-teal);
+  outline: 2px solid var(--color-brand-accent);
   outline-offset: 3px;
 }
 
@@ -100,6 +95,7 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Soft fade for static reveals */
 @keyframes soft-fade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -109,8 +105,7 @@ html {
   animation: soft-fade 450ms ease-out both;
 }
 
-/* Reusable live-text brand. The letters are visible by default; motion is an enhancement.
-   The wordmark sits directly on the page surface — never a black or near-black box. */
+/* Wordmark — live text in Rethink Sans, on light surface, walnut accent register. */
 .eg-wordmark {
   display: inline-flex;
   max-width: 100%;
@@ -119,16 +114,16 @@ html {
   gap: 0.32rem;
   background: transparent;
   color: var(--color-ink);
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-rethink);
+  font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 0.9;
   vertical-align: middle;
 }
 
-.eg-wordmark--sm { --eg-tagline-size: 0.625rem; font-size: 1.75rem; }
-.eg-wordmark--md { --eg-tagline-size: clamp(0.625rem, 0.16em, 0.875rem); font-size: clamp(2.5rem, 6vw, 4.5rem); }
-.eg-wordmark--lg { --eg-tagline-size: clamp(0.625rem, 0.14em, 0.875rem); font-size: clamp(3.5rem, 8vw, 6rem); }
+.eg-wordmark--sm { font-size: 1.75rem; }
+.eg-wordmark--md { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+.eg-wordmark--lg { font-size: clamp(3.5rem, 8vw, 6rem); }
 
 .eg-wordmark-tagline {
   display: flex;
@@ -136,18 +131,15 @@ html {
   align-items: baseline;
   justify-content: space-between;
   gap: 0.8em;
-  color: var(--color-ink);
-  font-family: var(--font-sans);
-  font-size: var(--eg-tagline-size);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-rethink);
+  font-size: clamp(0.625rem, 0.16em, 0.875rem);
   font-weight: 400;
   letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
 }
-
-/* Vivid register: only over naturally dark surfaces (e.g. a darkened photo). */
-.eg-wordmark--vivid .eg-wordmark-tagline { color: var(--eg-white); }
 
 .eg-wordmark-letters {
   display: flex;
@@ -172,43 +164,30 @@ html {
   animation-delay: calc(var(--eg-letter-index) * 45ms);
 }
 
+/* Tricolor thread — replaced with a single walnut hairline rule per new design */
 .eg-tricolor-rule {
   width: 100%;
-  height: 4px;
+  height: 2px;
   flex: none;
-  background: linear-gradient(90deg, var(--eg-cyan) 0 33.333%, var(--eg-red) 33.333% 66.666%, var(--eg-green) 66.666% 100%);
+  background: var(--color-brand-accent);
+  border-radius: 1px;
 }
 
+/* Navbar — centred nav per deal (nav-centre) */
 .eg-navbar {
-  box-shadow: 0 8px 24px rgba(10, 10, 15, 0.12);
+  box-shadow: 0 2px 8px rgba(42, 38, 34, 0.04);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .eg-navbar-brand .eg-wordmark {
   min-width: 7.25rem;
 }
 
-.eg-navbar .eg-notification {
-  display: inline-flex;
-}
-
-.eg-navbar .eg-notification > div > button {
-  border-radius: var(--radius-control);
-  color: var(--color-ink-secondary);
-}
-
-.eg-navbar .eg-notification > div > button:hover {
-  background: var(--eg-cyan-tint);
-  color: var(--eg-teal);
-}
-
-.eg-navbar .eg-notification > div > button > span {
-  background: var(--eg-text-red);
-}
-
+/* Landing page surfaces */
 .eg-landing {
-  background: var(--eg-paper);
-  color: var(--eg-ink);
-  font-family: var(--font-sans);
+  background: var(--color-background);
+  color: var(--color-ink);
+  font-family: var(--font-rethink);
   font-size: 17px;
   line-height: 1.6;
 }
@@ -220,7 +199,6 @@ html {
 .eg-landing a,
 .eg-landing button {
   touch-action: manipulation;
-  -webkit-tap-highlight-color: rgba(2, 232, 247, 0.18);
   scroll-margin-block: 6.5rem 2rem;
 }
 
@@ -235,20 +213,21 @@ html {
   min-height: 44px;
   align-items: center;
   border-radius: var(--radius-control);
-  background: var(--eg-white);
+  background: var(--color-surface);
   padding: 0.625rem 1rem;
   color: var(--color-ink);
-  font-weight: 700;
+  font-weight: 500;
   transform: translateY(-200%);
   transition: transform var(--duration-fast) var(--ease-out-strong);
+  border: 1px solid var(--color-border);
 }
 
 .eg-skip-link:focus { transform: translateY(0); }
 
 .eg-landing ::selection,
 .eg-navbar ::selection {
-  background: var(--eg-cyan);
-  color: var(--color-ink);
+  background: var(--color-brand-accent);
+  color: var(--color-surface);
 }
 
 .eg-container {
@@ -258,36 +237,28 @@ html {
   padding-inline: 1.25rem;
 }
 
+/* Hero — split layout, picture on right, light background per service kind rules */
 .eg-hero {
   position: relative;
   isolation: isolate;
   display: grid;
   min-height: clamp(36rem, 78svh, 48rem);
-  place-items: center;
   overflow: hidden;
-  background: #171513;
-  padding: clamp(5rem, 10vw, 8rem) 1.25rem;
+  background: var(--color-background);
+  padding: clamp(4rem, 8vw, 6rem) 1.25rem;
   padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
-  color: #FFFDF9;
+  color: var(--color-ink);
 }
 
-.eg-hero-photo,
-.eg-hero-photo-overlay {
+.eg-hero-photo {
   position: absolute;
   inset: 0;
+  z-index: -1;
 }
-
-.eg-hero-photo { z-index: -3; }
 
 .eg-hero-photo-img {
   animation: eg-hero-photo-drift 24s ease-in-out infinite alternate;
   will-change: transform;
-}
-
-.eg-hero-photo-overlay {
-  background:
-    linear-gradient(180deg, rgba(12, 12, 14, 0.64) 0%, rgba(12, 12, 14, 0.48) 48%, rgba(12, 12, 14, 0.72) 100%),
-    linear-gradient(90deg, rgba(12, 12, 14, 0.2), transparent 65%);
 }
 
 @keyframes eg-hero-photo-drift {
@@ -295,70 +266,68 @@ html {
   to { transform: scale(1.07); }
 }
 
-.eg-hero--paused .eg-glow,
 .eg-hero--paused .eg-hero-photo-img { animation-play-state: paused; }
-
-.eg-motion-toggle {
-  position: absolute;
-  top: 1rem;
-  right: max(1rem, env(safe-area-inset-right));
-  z-index: 2;
-  display: inline-flex;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: var(--radius-control);
-  background: rgba(12, 12, 14, 0.35);
-  color: #FFFDF9;
-  backdrop-filter: blur(8px);
-  transition: background-color var(--duration-base) var(--ease-out-strong), border-color var(--duration-base) var(--ease-out-strong), color var(--duration-base) var(--ease-out-strong);
-}
-
-.eg-motion-toggle:hover {
-  border-color: rgba(255, 255, 255, 0.8);
-  background: rgba(12, 12, 14, 0.55);
-  color: #FFFFFF;
-}
-
-.eg-motion-toggle svg { width: 1.125rem; height: 1.125rem; }
 
 .eg-hero-content {
   position: relative;
   z-index: 1;
   width: 100%;
   max-width: 62rem;
-  text-align: center;
+  margin: 0 auto;
 }
 
 .eg-hero-title {
-  display: flex;
-  justify-content: center;
   margin: 0;
   font-size: clamp(2.5rem, 6vw, 4.5rem);
-  letter-spacing: -0.02em;
-  line-height: 0.9;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+  color: var(--color-ink);
 }
 
 .eg-hero-copy {
   max-width: 43rem;
   margin: 2rem auto 0;
-  color: rgba(255, 253, 249, 0.92);
+  color: var(--color-ink-secondary);
   font-size: clamp(1.0625rem, 2vw, 1.25rem);
   line-height: 1.6;
   text-wrap: balance;
-  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
 }
 
 .eg-hero-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 0.875rem;
   margin-top: 2rem;
 }
 
+/* Split hero layout: text left, photo right */
+@media (min-width: 768px) {
+  .eg-hero--split {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 2rem;
+  }
+  .eg-hero--split .eg-hero-content {
+    margin: 0;
+    text-align: left;
+  }
+  .eg-hero--split .eg-hero-actions {
+    justify-content: flex-start;
+    margin-top: 1.5rem;
+  }
+  .eg-hero-photo {
+    position: relative;
+    inset: auto;
+    height: 100%;
+    min-height: 40rem;
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+}
+
+.eg-hero-photo-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Button — solid style per deal */
 .eg-button {
   display: inline-flex;
   min-height: 48px;
@@ -367,79 +336,62 @@ html {
   gap: 0.625rem;
   border: 2px solid transparent;
   border-radius: var(--radius-control);
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1.75rem;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.25;
   text-align: center;
   text-decoration: none;
   transition: background-color var(--duration-base) var(--ease-out-strong), border-color var(--duration-base) var(--ease-out-strong), color var(--duration-base) var(--ease-out-strong), transform var(--duration-base) var(--ease-out-strong);
+  cursor: pointer;
 }
 
 .eg-button:hover { transform: translateY(-2px); }
 .eg-button:active { transform: translateY(0) scale(0.98); }
 
-.eg-button--primary {
-  background: var(--eg-teal);
-  color: var(--color-surface);
+.eg-button--solid {
+  background: var(--color-brand-accent);
+  color: var(--color-brand-accent-ink);
 }
 
-.eg-button--primary:hover { background: var(--color-brand-cyan-hover); }
-
-.eg-button--dark-secondary {
-  border-color: var(--eg-teal);
-  background: transparent;
-  color: var(--eg-teal);
+.eg-button--solid:hover {
+  background: var(--color-brand-accent-hover);
 }
 
-.eg-button--dark-secondary:hover {
-  border-color: var(--eg-teal);
-  background: var(--eg-cyan-tint);
-  color: var(--eg-teal);
-}
-
-.eg-button--light-secondary {
-  border-color: var(--eg-teal);
+.eg-button--outline {
+  border-color: var(--color-border);
   background: var(--color-surface);
-  color: var(--eg-teal);
+  color: var(--color-ink);
 }
 
-.eg-button--light-secondary:hover { background: var(--eg-cyan-tint); }
-
-.eg-hero-glows {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
+.eg-button--outline:hover {
+  border-color: var(--color-brand-accent);
+  color: var(--color-brand-accent);
 }
 
-.eg-glow {
-  position: absolute;
-  width: 340px;
-  height: 340px;
-  border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.16;
-  mix-blend-mode: screen;
-  will-change: transform;
+.eg-button--secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-border);
 }
 
-.eg-glow--accent {
-  top: -70px;
-  left: calc(50% - 170px);
-  background: var(--eg-teal);
-  animation: eg-glow-accent 25s var(--ease-in-out-strong) infinite;
+.eg-button--secondary:hover {
+  background: var(--color-paper-shade);
 }
 
-@keyframes eg-glow-accent {
-  0%, 100% { transform: translate3d(-18px, 0, 0) scale(0.96); }
-  50% { transform: translate3d(54px, 35px, 0) scale(1.06); }
-}
-
-.eg-services {
+/* Sections */
+.eg-section {
   padding-block: clamp(4.5rem, 8vw, 7rem);
-  background: var(--eg-paper);
+  background: var(--color-background);
+}
+
+.eg-section--surface {
+  background: var(--color-surface);
+}
+
+.eg-section--inverse {
+  background: var(--color-inv-bg);
+  color: var(--color-inv-ink);
 }
 
 .eg-section-intro {
@@ -451,7 +403,7 @@ html {
 .eg-section-title {
   max-width: 22ch;
   margin: 0;
-  color: var(--eg-ink);
+  color: var(--color-ink);
   font-size: clamp(1.75rem, 3.5vw, 2.5rem);
   letter-spacing: -0.02em;
   line-height: 1.12;
@@ -465,6 +417,7 @@ html {
   line-height: 1.65;
 }
 
+/* Services list — service kind pattern */
 .eg-service-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -474,14 +427,15 @@ html {
 
 .eg-service {
   grid-column: 1 / -1;
-  border: 1px solid rgba(27, 27, 31, 0.10);
-  border-radius: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
   padding: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--color-surface);
 }
 
 .eg-service h3 {
   margin: 1.5rem 0 0.75rem;
-  color: var(--eg-ink);
+  color: var(--color-ink);
   font-size: clamp(1.35rem, 2vw, 1.75rem);
   letter-spacing: -0.015em;
   line-height: 1.2;
@@ -500,77 +454,14 @@ html {
   height: 3rem;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.78);
-  color: var(--eg-teal);
+  border-radius: var(--radius-icon);
+  background: var(--color-brand-accent-tint);
+  color: var(--color-brand-accent);
 }
 
 .eg-service-icon svg { width: 1.5rem; height: 1.5rem; }
 
-.eg-service .eg-service-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-  border-top: 1px solid rgba(27, 27, 31, 0.12);
-  padding-top: 1rem;
-  color: var(--color-ink-note);
-  font-size: 0.9375rem;
-}
-
-.eg-service--coordination { background: var(--eg-cyan-tint); }
-.eg-service--styling { background: var(--color-surface); }
-.eg-service--personal { background: var(--color-paper); }
-.eg-service--styling .eg-service-icon,
-.eg-service--personal .eg-service-icon,
-.eg-service--personal .eg-service-note svg { color: var(--eg-teal); }
-
-.eg-proof-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin: clamp(3rem, 6vw, 5rem) 0 0;
-  border-block: 1px solid var(--color-rule);
-  padding-block: 1.75rem;
-  text-align: center;
-}
-
-.eg-proof-strip div {
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 0.35rem;
-}
-
-.eg-proof-strip dt {
-  color: var(--color-ink-muted);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.eg-proof-strip dd {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: 0;
-  color: var(--eg-teal);
-  font-size: clamp(1.25rem, 2.5vw, 1.875rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.eg-proof-strip dd svg { flex: none; }
-
-.eg-gallery-preview {
-  padding-block: clamp(4.5rem, 8vw, 7rem);
-  background: var(--color-surface);
-}
-
+/* Gallery preview tiles */
 .eg-gallery-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -599,21 +490,15 @@ html {
   bottom: 0;
   z-index: 1;
   padding: 2.5rem 1.25rem 1.125rem;
-  background: linear-gradient(180deg, transparent, rgba(12, 12, 14, 0.78));
-  color: #FFFDF9;
+  background: linear-gradient(180deg, transparent, rgba(42, 38, 34, 0.78));
+  color: var(--color-surface);
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .eg-gallery-tile:hover .eg-gallery-tile-img { transform: scale(1.045); }
-}
-
-.eg-gallery-more {
-  display: flex;
-  justify-content: center;
-  margin-top: 2.5rem;
 }
 
 @media (min-width: 768px) {
@@ -622,8 +507,6 @@ html {
     grid-auto-rows: 15rem;
   }
   .eg-gallery-tile { min-height: 0; }
-  .eg-gallery-tile--1 { grid-row: span 2; }
-  .eg-gallery-tile--3 { grid-column: span 2; }
 }
 
 @media (min-width: 1024px) {
@@ -631,25 +514,54 @@ html {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: 17rem;
   }
-  .eg-gallery-tile--1 { grid-row: span 2; }
-  .eg-gallery-tile--2 { grid-row: span 1; }
-  .eg-gallery-tile--3 { grid-column: auto; grid-row: span 2; }
 }
 
-.eg-ratings-slot:not(:has(section)) { display: none; }
-.eg-ratings-slot > section { background: var(--eg-paper); }
-.eg-ratings-slot .mb-10 > p:first-child { display: none; }
-.eg-ratings-slot .mb-10 > h2 { margin-top: 0; font-size: clamp(1.75rem, 3.5vw, 2.5rem); letter-spacing: -0.02em; }
-.eg-ratings-slot article { border-color: var(--color-border); border-radius: var(--radius-card); }
-.eg-ratings-slot article footer { border-color: var(--color-border); }
-.eg-ratings-slot .grid:has(article:only-child) {
-  grid-template-columns: minmax(0, 28rem);
+/* Proof strip */
+.eg-proof-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: clamp(3rem, 6vw, 5rem) 0 0;
+  border-block: 1px solid var(--color-rule);
+  padding-block: 1.75rem;
+  text-align: center;
+}
+
+.eg-proof-strip div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.35rem;
+}
+
+.eg-proof-strip dt {
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.eg-proof-strip dd {
+  display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--color-brand-accent);
+  font-size: clamp(1.25rem, 2.5vw, 1.875rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
+.eg-proof-strip dd svg { flex: none; }
+
+/* Final CTA section */
 .eg-final-section {
   padding-block: clamp(4.5rem, 8vw, 7rem);
-  background: var(--eg-paper);
+  background: var(--color-background);
 }
 
 .eg-final-cta {
@@ -657,8 +569,8 @@ html {
   gap: 2rem;
   align-items: center;
   border: 1px solid var(--color-border);
-  border-radius: 24px;
-  background: var(--eg-cyan-tint);
+  border-radius: var(--radius-cta);
+  background: var(--color-brand-accent-tint);
   padding: clamp(1.75rem, 5vw, 3.5rem);
 }
 
@@ -682,21 +594,12 @@ html {
 
 @media (min-width: 768px) {
   .eg-container { padding-inline: 2rem; }
-  .eg-service--coordination { grid-column: span 7; }
-  .eg-service--styling { grid-column: span 5; }
-  .eg-service--personal {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0 1.5rem;
-    align-items: start;
-  }
-  .eg-service--personal h3 { margin-top: 0; }
+  .eg-final-cta { grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; }
+  .eg-final-actions { max-width: 24rem; justify-content: flex-end; }
 }
 
 @media (min-width: 1024px) {
   .eg-section-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; }
-  .eg-final-cta { grid-template-columns: minmax(0, 1fr) auto; gap: 3rem; }
-  .eg-final-actions { max-width: 24rem; justify-content: flex-end; }
 }
 
 @media (max-width: 639px) {
@@ -704,12 +607,12 @@ html {
   .eg-final-actions { flex-direction: column; }
   .eg-hero-actions .eg-button,
   .eg-final-actions .eg-button { width: 100%; }
-  .eg-glow { filter: blur(64px); }
   .eg-proof-strip { grid-template-columns: 1fr; gap: 1.25rem; text-align: left; }
   .eg-proof-strip dd { justify-content: flex-start; }
   .eg-proof-strip div + div { border-top: 1px solid var(--color-rule); padding-top: 1.25rem; }
 }
 
+/* Dialog animations */
 @keyframes dialog-backdrop-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -746,26 +649,21 @@ html {
   animation: toast-out var(--duration-fast) ease-in both;
 }
 
-/* Route changes: one quiet settle, transform + opacity only, no exit delay. */
+/* Route transitions */
 @keyframes route-enter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 .route-enter {
-  /* backwards, not both: retaining the end-state transform would turn this
-     wrapper into the containing block for fixed-position overlays (lightbox,
-     dialogs) and push them off-screen. */
   animation: route-enter var(--duration-base) var(--ease-out-strong) backwards;
 }
 
-/* Respect reduced motion without delaying the wordmark's final visible state. */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto !important; }
 
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     @apply !transition-none;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -773,7 +671,6 @@ html {
   }
 
   .eg-wordmark--animate .eg-wordmark-letter,
-  .eg-glow,
   .eg-hero-photo-img,
   .dialog-backdrop,
   .dialog-panel,
@@ -786,13 +683,11 @@ html {
     will-change: auto;
   }
 
-  .eg-glow { opacity: 0.12; }
-  .eg-motion-toggle { display: none; }
   .eg-button:hover,
   .eg-button:active { transform: none; }
 }
 
-/* Keep touch targets comfortable on mobile and tablet. */
+/* Touch targets */
 @media (max-width: 1023px) {
   button,
   input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
@@ -808,7 +703,8 @@ html {
   }
 }
 
+/* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--eg-paper); }
-::-webkit-scrollbar-thumb { background: var(--eg-teal); border-radius: var(--radius-utility); }
-::-webkit-scrollbar-thumb:hover { background: var(--color-brand-cyan-hover); }
+::-webkit-scrollbar-track { background: var(--color-background); }
+::-webkit-scrollbar-thumb { background: var(--color-brand-accent); border-radius: var(--radius-utility); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-brand-accent-hover); }

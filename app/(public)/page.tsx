@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ArrowRight, CalendarCheck2, CheckCircle2, HeartHandshake, MapPin, Package, Phone, Sparkles } from 'lucide-react'
+import { ArrowRight, CalendarCheck2, Sparkles, HeartHandshake, MapPin, Package, CheckCircle2 } from 'lucide-react'
 import { getSession } from '@/lib/session'
 import { dashboardFor } from '@/lib/routes'
 import { PublicRatings } from '@/components/PublicRatings'
@@ -13,12 +13,11 @@ export const metadata = {
   openGraph: {
     title: 'E.L.A. Wedding & Event Decors',
     description: 'Personally coordinated weddings and milestone events, beautifully styled by Mr. E in Bacolod City.',
-    images: ['/images/gallery/couple-on-floral-stage-light-beams.jpg'],
+    images: ['/images/gallery/long-banquet-table-tall-florals-candelabra.jpg'],
   },
 }
 
 export default async function Home() {
-  // Signed-in visitors go straight to their portal; no loading flash.
   const user = await getSession()
   if (user) redirect(dashboardFor(user.role))
 
@@ -29,60 +28,53 @@ export default async function Home() {
       <main id="main-content" className="flex-1" tabIndex={-1}>
         <HeroSection />
 
-        <div className="border-t border-border" aria-hidden="true" />
+        <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
 
-        <section className="eg-services" aria-labelledby="services-title">
+        {/* Services list — service kind pattern */}
+        <section className="eg-section" aria-labelledby="services-title">
           <div className="eg-container">
             <div className="eg-section-intro">
-              <h2 id="services-title" className="eg-section-title">One celebration. Every detail personally handled.</h2>
+              <h2 id="services-title" className="eg-section-title">Every celebration, personally handled</h2>
               <p className="eg-section-copy">
                 From intimate civil ceremonies to grand church celebrations, Mr. E brings coordination and styling together so you can focus on celebrating.
               </p>
             </div>
 
             <div className="eg-service-grid">
-              <article className="eg-service eg-service--coordination">
+              <article className="eg-service">
                 <span className="eg-service-icon" aria-hidden="true"><CalendarCheck2 /></span>
                 <div>
                   <h3>Coordination that lets you celebrate</h3>
                   <p>Every vendor, timeline, and detail is orchestrated with care, from the first plan through the celebration itself.</p>
-                  <p className="eg-service-note">Weddings, debuts, and milestone events in Bacolod City.</p>
                 </div>
               </article>
 
-              <article className="eg-service eg-service--styling">
+              <article className="eg-service">
                 <span className="eg-service-icon" aria-hidden="true"><Sparkles /></span>
                 <div>
                   <h3>Styling that feels like you</h3>
                   <p>Personalized decor and design reflect your vision and personality, rather than a one-size-fits-all celebration.</p>
-                  <p className="eg-service-note">Thoughtful styling for intimate gatherings and grand celebrations.</p>
                 </div>
               </article>
 
-              <article className="eg-service eg-service--personal">
+              <article className="eg-service">
                 <span className="eg-service-icon" aria-hidden="true"><HeartHandshake /></span>
                 <div>
                   <h3>Mr. E stays personally involved</h3>
-                  <p>Changes, adjustments, and the details that matter to you are handled directly with Mr. E. Packages are built around your guest count, with the details discussed personally.</p>
-                  <p className="eg-service-note"><CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" /> Personal planning and coordination, with a celebration that feels entirely yours.</p>
+                  <p>Changes, adjustments, and the details that matter to you are handled directly with Mr. E.</p>
                 </div>
               </article>
             </div>
-
-            <dl className="eg-proof-strip" aria-label="eventguru service facts">
-              <div><dt>Signature packages</dt><dd><Package className="h-4 w-4" aria-hidden="true" /> 4 tiers</dd></div>
-              <div><dt>One event per day</dt><dd><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Fully reserved for you</dd></div>
-              <div><dt>Where we work</dt><dd><MapPin className="h-4 w-4" aria-hidden="true" /> Bacolod City &amp; Negros Occidental</dd></div>
-            </dl>
           </div>
         </section>
 
-        <div className="border-t border-border" aria-hidden="true" />
+        <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
 
-        <section className="eg-gallery-preview" aria-labelledby="gallery-preview-title">
+        {/* Work — gallery preview of real project photographs */}
+        <section className="eg-section--surface" aria-labelledby="gallery-title">
           <div className="eg-container">
             <div className="eg-section-intro">
-              <h2 id="gallery-preview-title" className="eg-section-title">Real celebrations, styled by Mr. E.</h2>
+              <h2 id="gallery-title" className="eg-section-title">Real celebrations, styled by Mr. E.</h2>
               <p className="eg-section-copy">
                 A glimpse of recent weddings and milestone events across Bacolod City and Negros Occidental — each one designed around the people celebrating.
               </p>
@@ -96,7 +88,7 @@ export default async function Home() {
                   <Link
                     key={image.id}
                     href="/gallery"
-                    className={`eg-gallery-tile eg-gallery-tile--${index + 1}`}
+                    className="eg-gallery-tile"
                     aria-label={`View ${image.title} in the styling gallery`}
                   >
                     <EditorialImage
@@ -113,20 +105,38 @@ export default async function Home() {
             </div>
 
             <div className="eg-gallery-more">
-              <Link href="/gallery" className="eg-button eg-button--light-secondary">
+              <Link href="/gallery" className="eg-button eg-button--outline">
                 Browse the full gallery <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
             </div>
           </div>
         </section>
 
-        <div className="eg-ratings-slot">
-          <div className="border-t border-border" aria-hidden="true" />
-          <PublicRatings />
-        </div>
+        <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
 
-        <div className="border-t border-border" aria-hidden="true" />
+        {/* Proof */}
+        <section className="eg-section" aria-labelledby="proof-title">
+          <div className="eg-container">
+            <dl className="eg-proof-strip" aria-label="eventguru service facts">
+              <div>
+                <dt>Signature packages</dt>
+                <dd><Package className="h-4 w-4" aria-hidden="true" /> 4 tiers</dd>
+              </div>
+              <div>
+                <dt>One event per day</dt>
+                <dd><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Fully reserved</dd>
+              </div>
+              <div>
+                <dt>Where we work</dt>
+                <dd><MapPin className="h-4 w-4" aria-hidden="true" /> Bacolod &amp; Negros Occidental</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
 
+        <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
+
+        {/* Final CTA */}
         <section className="eg-final-section" aria-labelledby="final-cta-title">
           <div className="eg-container">
             <div className="eg-final-cta">
@@ -135,13 +145,35 @@ export default async function Home() {
                 <p>Explore the packages, create an account to book, or talk directly with Mr. E about your vision.</p>
               </div>
               <div className="eg-final-actions">
-                <Link href="/register" className="eg-button eg-button--primary">Create an account &amp; book</Link>
-                <a href="tel:09771862707" className="eg-button eg-button--light-secondary"><Phone className="h-5 w-5" aria-hidden="true" /> Call: 0977 186 2707</a>
+                <Link href="/register" className="eg-button eg-button--solid">
+                  Create an account &amp; book
+                </Link>
+                <a href="tel:09771862707" className="eg-button eg-button--secondary"><PhoneIcon className="h-5 w-5" aria-hidden="true" /> Call: 0977 186 2707</a>
               </div>
             </div>
           </div>
         </section>
+
+        <div className="eg-ratings-slot">
+          <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
+          <PublicRatings />
+        </div>
       </main>
     </div>
+  )
+}
+
+function PhoneIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 011 1v5a1 1 0 01-1 1H5a2 2 0 01-2-2V5zM7 17a2 2 0 012-2h3.28a1 1 0 011 1v5a1 1 0 01-1 1H7a2 2 0 01-2-2v-5zM12 12l-5 5L4 17l2.29-2.29c-.63-.87-.96-1.91-.96-3.08a3 3 0 013-3h4a3 3 0 013 3 3 3 0 01-3 3z" />
+    </svg>
   )
 }

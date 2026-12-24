@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Sparkles, Heart } from 'lucide-react'
+import { ArrowRight, Sparkles, Heart } from 'lucide-react'
 import { GalleryBrowser } from './GalleryBrowser'
 
 export const metadata = {
@@ -14,50 +14,61 @@ export const metadata = {
 
 export default function GalleryPage() {
   return (
-    <main className="flex-1">
-      <section className="border-b border-teal/10 bg-white px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl space-y-6 text-center">
-          <span className="inline-flex items-center rounded-full bg-teal/10 px-4 py-1.5 text-sm font-semibold text-teal">
-            Styling Gallery
-          </span>
-          <h1 className="font-serif text-4xl font-bold leading-tight text-charcoal sm:text-5xl lg:text-6xl">
-            Our Work <span className="text-teal">Speaks</span>
-          </h1>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-ink-secondary">
-            Every celebration tells a story. Browse through our portfolio of weddings, milestone events,
-            and custom styling — each crafted with the personal touch that defines EVENTGURU.
-          </p>
-        </div>
-      </section>
+    <div className="eg-landing flex flex-1 flex-col">
+      <a href="#main-content" className="eg-skip-link">Skip to main content</a>
 
-      <GalleryBrowser />
-
-      <section className="border-t border-teal/10 bg-background px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl space-y-6 text-center">
-          <h2 className="font-serif text-3xl font-bold text-charcoal sm:text-4xl">
-            Ready to Create Your Own Story?
-          </h2>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-ink-secondary">
-            Let&apos;s bring your vision to life. Schedule a consultation with Mr. E to discuss your dream celebration.
-          </p>
-          <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-            <Link
-              href="/packages"
-              className="flex w-full items-center justify-center space-x-2 rounded-xl bg-teal px-8 py-3.5 text-sm font-semibold text-white shadow-soft transition-all hover:bg-teal/90 sm:w-auto"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Explore Packages</span>
-            </Link>
-            <Link
-              href="/contact"
-              className="flex w-full items-center justify-center space-x-2 rounded-xl border-2 border-teal px-8 py-3.5 text-sm font-semibold text-teal transition-all hover:bg-teal/5 sm:w-auto"
-            >
-              <Heart className="h-4 w-4" />
-              <span>Book a Consultation</span>
-            </Link>
+      <main id="main-content" className="flex-1" tabIndex={-1}>
+        {/* Section 1: Gallery intro — one screen */}
+        <section className="eg-section" aria-labelledby="gallery-title">
+          <div className="eg-container">
+            <div className="eg-section-intro">
+              <div>
+                <span className="inline-flex items-center rounded-full bg-[#F0E6DA] px-3 py-1 text-xs font-semibold text-[#7A4A2C]">
+                  Styling Gallery
+                </span>
+                <h1 id="gallery-title" className="mt-2 tracking-tight">
+                  Our work, in real photographs
+                </h1>
+                <p className="eg-section-copy">
+                  Every celebration tells a story. Browse weddings, milestone events, and custom styling — each crafted with the personal touch that defines EVENTGURU.
+                </p>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+
+        <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
+
+        {/* Section 2: Gallery browser */}
+        <section className="eg-section--surface" aria-labelledby="gallery-browser-title">
+          <div className="eg-container">
+            <GalleryBrowser />
+          </div>
+        </section>
+
+        <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
+
+        {/* Section 3: Final CTA */}
+        <section className="eg-final-section" aria-labelledby="final-cta-title">
+          <div className="eg-container">
+            <div className="eg-final-cta">
+              <div>
+                <h2 id="final-cta-title" className="eg-section-title">Ready to create your own story?</h2>
+                <p>Let&apos;s bring your vision to life. Schedule a consultation with Mr. E to discuss your dream celebration.</p>
+              </div>
+              <div className="eg-final-actions">
+                <Link href="/packages" className="eg-button eg-button--solid">
+                  Explore packages <ArrowRight className="h-5 w-5" aria-hidden="true" />
+                </Link>
+                <Link href="/contact" className="eg-button eg-button--outline">
+                  <Heart className="h-4 w-4" aria-hidden="true" />
+                  <span>Book a consultation</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
   )
 }

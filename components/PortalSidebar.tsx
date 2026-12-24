@@ -51,9 +51,9 @@ export function PortalSidebar({ role }: { role: UserRole }) {
   if (items.length === 0) return null
 
   return (
-    <aside className="hidden lg:block lg:h-full lg:w-60 lg:shrink-0 border-r border-teal/10 bg-white">
+    <aside className="hidden lg:block lg:h-full lg:w-60 lg:shrink-0 border-r border-[#D9D0C4] bg-[#F7F3EC]">
       <nav aria-label="Portal navigation" className="flex h-full flex-col gap-1 overflow-y-auto px-3 py-6">
-        <p className="px-3 pb-3 text-xs font-semibold uppercase tracking-wide text-teal">
+        <p className="px-3 pb-3 text-xs font-semibold uppercase tracking-wide text-[#7A4A2C]">
           {role === 'MASTER_ADMIN' ? 'Owner Portal' : 'Sub-admin Portal'}
         </p>
         {items.map((item) => {
@@ -64,11 +64,11 @@ export function PortalSidebar({ role }: { role: UserRole }) {
               key={item.href}
               href={item.href}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
-                active ? 'bg-teal/10 text-teal' : 'text-charcoal hover:bg-teal/5 hover:text-teal'
+              className={`flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 py-2 text-sm font-medium transition-colors ${
+                active ? 'bg-[#F0E6DA] text-[#7A4A2C]' : 'text-[#2A2622] hover:bg-[#F0E6DA] hover:text-[#7A4A2C]'
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <Icon className="h-4 w-4 shrink-0 text-[#7A4A2C]" aria-hidden="true" />
               <span>{item.label}</span>
             </Link>
           )

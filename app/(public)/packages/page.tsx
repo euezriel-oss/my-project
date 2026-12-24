@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma'
 import { getSession } from '@/lib/session'
 import { getSettings } from '@/lib/settings'
+import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
 import { PackageGrid } from './PackageGrid'
 
 export const metadata = {
@@ -23,22 +25,45 @@ export default async function PackagesPage() {
   const publicPackages = packages.map((pkg) => ({ ...pkg, basePrice: showPrices ? pkg.basePrice : null }))
 
   return (
-    <main className="flex-1">
-      <section className="border-b border-teal/10 bg-white px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-        <div className="mx-auto max-w-7xl space-y-4 text-center">
-          <span className="inline-flex items-center rounded-full bg-teal/10 px-3 py-1 text-xs font-semibold text-teal">All-inclusive packages</span>
-          <h1 className="font-serif text-4xl font-bold text-charcoal sm:text-5xl lg:text-6xl">Signature Event Packages</h1>
-          <p className="mx-auto max-w-2xl text-lg leading-relaxed text-text-secondary">
-            Each package provides a starting guest count and can be customized with additional guests and bespoke styling add-ons.
-          </p>
-        </div>
-      </section>
+    <div className="eg-landing flex flex-1 flex-col">
+      <a href="#main-content" className="eg-skip-link">Skip to main content</a>
 
-      <section className="flex-1 px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <PackageGrid packages={publicPackages} showPrices={Boolean(showPrices)} showFlyers={settings.showPackageFlyers} />
-        </div>
-      </section>
-    </main>
+      <main id="main-content" className="flex-1" tabIndex={-1}>
+        {/* Section 1: Packages intro — one screen */}
+        <section className="eg-section" aria-labelledby="packages-title">
+          <div className="eg-container">
+            <div className="eg-section-intro">
+              <div>
+                <h1 id="packages-title" className="mb-2 tracking-tight">
+                  Signature event packages
+                </h1>
+                <p className="eg-section-copy">
+                  Each package provides a starting guest count and can be customized with additional guests and bespoke styling add-ons. Mr. E coordinates one celebration per day so your date receives his full attention.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="border-t border-[#D9D0C4]" aria-hidden="true" />
+
+        {/* Section 2: Package grid */}
+        <section className="eg-section--surface" aria-labelledby="packages-grid-title">
+          <div className="eg-container">
+            {packages.length === 0 ? (
+              <div className="text-center py-24">
+                <h2 className="mb-4 tracking-tight">The collection is being updated</h2>
+                <p className="eg-section-copy">Please contact Mr. E to discuss a package for your celebration.</p>
+                <Link href="/contact" className="eg-button eg-button--solid mt-6 inline-block">
+                  Contact Mr. E
+                </Link>
+              </div>
+            ) : (
+              <PackageGrid packages={publicPackages} showPrices={Boolean(showPrices)} showFlyers={settings.showPackageFlyers} />
+            )}
+          </div>
+        </section>
+      </main>
+    </div>
   )
 }

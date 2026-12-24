@@ -29,7 +29,6 @@ export function GalleryBrowser() {
             orientation: img.orientation,
           }))
           setGalleryImages(dbImages)
-          // Extract unique categories from DB images
           const uniqueCategories = ['All', ...Array.from(new Set(dbImages.map(img => img.category)))]
           setCategories(uniqueCategories)
         }
@@ -68,8 +67,6 @@ export function GalleryBrowser() {
   const restoreFocusRef = useRef<HTMLElement | null>(null)
   const touchStartX = useRef<number | null>(null)
 
-  // Mobile swipe: record the touch start X, then on release compare the delta.
-  // A horizontal swipe past the threshold navigates; vertical scrolls are ignored.
   const SWIPE_THRESHOLD = 50
   const onTouchStart = useCallback((e: React.TouchEvent) => {
     touchStartX.current = e.changedTouches[0]?.clientX ?? null
@@ -82,7 +79,6 @@ export function GalleryBrowser() {
     navigateLightbox(deltaX < 0 ? 'next' : 'prev')
   }, [navigateLightbox])
 
-  // Keyboard navigation, focus trap, and scroll lock
   useEffect(() => {
     if (!lightboxOpen) return
 
@@ -126,8 +122,8 @@ export function GalleryBrowser() {
 
   return (
     <>
-      {/* Category Filter */}
-      <section className="sticky top-20 z-10 border-b border-teal/10 bg-white px-4 py-8 sm:px-6 lg:px-8" aria-label="Gallery categories">
+      {/* Category filter */}
+      <section className="sticky top-20 z-10 border-b border-[#D9D0C4] bg-[#F7F3EC] px-4 py-8 sm:px-6 lg:px-8" aria-label="Gallery categories">
         <div className="mx-auto max-w-7xl">
           <div className="-mx-4 flex flex-wrap items-center justify-center gap-2 overflow-x-auto px-4 pb-4">
             {categories.map((category) => (
@@ -136,10 +132,10 @@ export function GalleryBrowser() {
                 type="button"
                 onClick={() => setSelectedCategory(category)}
                 aria-pressed={selectedCategory === category}
-                className={`min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                className={`min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                   selectedCategory === category
-                    ? 'bg-teal text-white shadow-soft'
-                    : 'text-ink-secondary hover:bg-teal/5 hover:text-teal'
+                    ? 'bg-[#F0E6DA] text-[#7A4A2C]'
+                    : 'text-[#4A443C] hover:bg-[#F0E6DA] hover:text-[#7A4A2C]'
                 }`}
               >
                 {category}
@@ -149,7 +145,7 @@ export function GalleryBrowser() {
         </div>
       </section>
 
-      {/* Gallery Grid */}
+      {/* Gallery grid */}
       <section className="px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20" aria-live="polite">
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
@@ -158,52 +154,47 @@ export function GalleryBrowser() {
                 type="button"
                 key={image.id}
                 aria-label={`View ${image.title}`}
-                className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-2xl bg-gray-100 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+                className="group relative aspect-[3/4] cursor-pointer overflow-hidden rounded-2xl border border-[#D9D0C4] bg-[#F7F3EC] transition-all duration-200 var(--ease-out-strong) hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A4A2C] focus-visible:ring-offset-2"
                 onClick={() => openLightbox(image)}
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-teal-50 to-sage-50" />
-
                 <EditorialImage
                   src={galleryImageSrc(image.file)}
                   alt={image.alt}
                   fill
-                  className={`object-cover transition-transform duration-700 group-hover:scale-105 ${
-                    image.orientation === 'portrait' ? 'object-top' : ''
-                  }`}
+                  className={`object-cover transition-transform duration-500 var(--ease-out-strong) group-hover:scale-103 ${image.orientation === 'portrait' ? 'object-top' : ''}`}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                 />
 
-                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/70 via-black/20 to-transparent p-4 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-                  <div className="translate-y-4 transform transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">
-                    <span className="mb-2 inline-block rounded-full bg-teal px-3 py-1 text-xs font-semibold text-white">
+                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-[#2A2622]/80 via-[#2A2622]/40 to-transparent p-4 opacity-0 transition-opacity duration-300 var(--ease-out-strong) group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <div className="translate-y-2 transform transition-transform duration-300 var(--ease-out-strong) group-hover:translate-y-0 group-focus-visible:translate-y-0">
+                    <span className="mb-2 inline-block rounded-full bg-[#7A4A2C] px-3 py-1 text-xs font-semibold text-white">
                       {image.category}
                     </span>
-                    <h3 className="mb-1 font-serif text-lg font-bold text-white">{image.title}</h3>
-                    <p className="line-clamp-1 text-sm text-white/80">{image.alt}</p>
+                    <h3 className="mb-1 text-lg font-bold text-[#F7F3EC]">{image.title}</h3>
                   </div>
                 </div>
 
-                <div className="absolute right-3 top-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-white/90 opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-                  <Expand className="h-5 w-5 text-charcoal" />
+                <div className="absolute right-3 top-3 flex h-10 w-10 translate-y-2 items-center justify-center rounded-full bg-[#F7F3EC]/90 backdrop-blur-sm transition-all duration-300 var(--ease-out-strong) group-hover:translate-y-0 group-hover:opacity-100 opacity-0">
+                  <Expand className="h-5 w-5 text-[#2A2622]" />
                 </div>
               </button>
             ))}
-          </div>
 
-          {filteredImages.length === 0 && (
-            <div className="py-16 text-center">
-              <Sparkles className="mx-auto mb-4 h-12 w-12 text-teal/30" />
-              <p className="text-ink-secondary">No images found in this category</p>
-            </div>
-          )}
+            {filteredImages.length === 0 && (
+              <div className="py-24 text-center">
+                <Sparkles className="mx-auto mb-4 h-12 w-12 text-[#7A4A2C]/30" />
+                <p className="text-[#4A443C]">No images found in this category</p>
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* Lightbox Modal */}
+      {/* Lightbox modal */}
       {lightboxOpen && (
         <div
           ref={dialogRef}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/95 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2A2622]/95 p-4"
           onClick={closeLightbox}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
@@ -215,7 +206,7 @@ export function GalleryBrowser() {
             ref={closeButtonRef}
             type="button"
             onClick={(e) => { e.stopPropagation(); closeLightbox() }}
-            className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+            className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#FFFFFF]/10 text-[#FFFFFF] transition-colors duration-200 var(--ease-out-strong) hover:bg-[#FFFFFF]/20"
             aria-label="Close lightbox"
           >
             <X className="h-6 w-6" />
@@ -224,7 +215,7 @@ export function GalleryBrowser() {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); navigateLightbox('prev') }}
-            className="absolute left-4 z-10 hidden h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:flex"
+            className="absolute left-4 z-10 hidden h-12 w-12 items-center justify-center rounded-full bg-[#FFFFFF]/10 text-[#FFFFFF] transition-colors duration-200 var(--ease-out-strong) hover:bg-[#FFFFFF]/20 sm:flex"
             aria-label="Previous image"
           >
             <ChevronLeft className="h-6 w-6" />
@@ -233,7 +224,7 @@ export function GalleryBrowser() {
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); navigateLightbox('next') }}
-            className="absolute right-4 z-10 hidden h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 sm:flex"
+            className="absolute right-4 z-10 hidden h-12 w-12 items-center justify-center rounded-full bg-[#FFFFFF]/10 text-[#FFFFFF] transition-colors duration-200 var(--ease-out-strong) hover:bg-[#FFFFFF]/20 sm:flex"
             aria-label="Next image"
           >
             <ChevronRight className="h-6 w-6" />
@@ -249,12 +240,12 @@ export function GalleryBrowser() {
                 sizes="90vw"
               />
             </div>
-            <div className="mt-4 text-center text-white">
-              <span className="mb-2 inline-block rounded-full bg-teal px-3 py-1 text-xs font-semibold text-white">
+            <div className="mt-4 text-center text-[#F7F3EC]">
+              <span className="mb-2 inline-block rounded-full bg-[#7A4A2C] px-3 py-1 text-xs font-semibold text-white">
                 {lightboxOpen.category}
               </span>
-              <h3 className="mb-1 font-serif text-xl font-bold">{lightboxOpen.title}</h3>
-              <p className="text-white/80">{lightboxOpen.alt}</p>
+              <h3 className="mb-1 text-xl font-bold text-[#F7F3EC]">{lightboxOpen.title}</h3>
+              <p className="text-[#A29E98]">{lightboxOpen.alt}</p>
             </div>
           </div>
 
@@ -263,7 +254,7 @@ export function GalleryBrowser() {
               type="button"
               onClick={(e) => { e.stopPropagation(); navigateLightbox('prev') }}
               aria-label="Previous image"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF]/10 text-[#FFFFFF] hover:bg-[#FFFFFF]/20"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -271,7 +262,7 @@ export function GalleryBrowser() {
               type="button"
               onClick={(e) => { e.stopPropagation(); navigateLightbox('next') }}
               aria-label="Next image"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#FFFFFF]/10 text-[#FFFFFF] hover:bg-[#FFFFFF]/20"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
